@@ -32,11 +32,11 @@ The faucet process (mining backend) needs to run all the time, so I suggest runn
 
 Most configuration settings can be changed without needing to restart the faucet process.
 
-This is helpful because restarting the process leads to a a high amount of session re-connects and might even result in a loss of rewards when loosing connectivity in some rare situations (eg. a few secs before session timeout).
+This is helpful because restarting the process leads to a a high number of session re-connects and might even result in a loss of rewards when loosing connectivity in time-critical situations (eg. a few secs before session timeout).
 
 To reload the configuration without restarting, you need to send a `SIGUSR1` signal to the faucet process.
 
-You can use the following command in combination with the `faucetPidFile` configuration to reload:
+You can use the following command in combination with the `faucetPidFile` configuration to reload the faucet config of a running instance:
 ```
 kill -SIGUSR1 $(cat ./faucet-pid.txt)
 ```
