@@ -53,6 +53,47 @@ To setup the faucet with a proper webserver, you just need to point the document
 
 See a more detailed description and example configs for apache & nginx here: [docs/webserver-setup.md](https://github.com/pk910/PoWFaucet/blob/master/docs/webserver-setup.md)
 
+## Run it with docker
+
+I'm maintaining a docker image for this faucet: [pk910/powfaucet:latest](https://hub.docker.com/r/pk910/powfaucet)\
+The latest tag is automatically built and published via a github action from the latest master commit.
+
+Follow these steps to run the docker image:
+1. Create a new directory that will be used for persistent faucet data
+   ```
+   mkdir faucet-data
+   cd faucet-data
+   ```
+2. Download a copy of [faucet-config.example.yaml](https://github.com/pk910/PoWFaucet/blob/master/faucet-config.example.yaml) and save as `faucet-config.yaml`
+   ```
+   wget https://raw.githubusercontent.com/pk910/PoWFaucet/master/faucet-config.example.yaml
+   cp faucet-config.example.yaml faucet-config.yaml
+   ```
+
+2. Edit `faucet-config.yaml` and prepend /config/ to `faucetStore`, `faucetDBFile` & `faucetLogFile` (ensure they're not lost on updates)
+   ```
+   nano faucet-config.yaml
+   ```
+   > faucetStore: "/config/faucet-store.json"\
+   > faucetDBFile: "/config/faucet-store.db"\
+   > faucetLogFile: "/config/faucet-events.log"
+
+   Also change `faucetSecret`, `ethRpcHost` & `ethWalletKey` as described in [Installing the faucet](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#installing-the-faucet)
+3. Start the container (change `/home/powfaucet/faucet-data` to your datadir)
+   ```
+   docker run -d --restart unless-stopped --name=powfaucet -v /home/powfaucet/faucet-data:/config -p 8080:8080 -it pk910/powfaucet:latest --config=/config/faucet-config.yaml
+   ```
+
+You should now be able to access the faucet via http://localhost:8080
+
+read logs:
+
+`docker logs powfaucet --follow`
+
+stop container:
+
+`docker rm -f powfaucet`
+
 # ERC20 Tokens
 ## Distribute ERC20 tokens
 
