@@ -199,7 +199,7 @@ Hosting: <true/false>
 
 Per-session restriction mechanisms:
 
-* Basic property restriction\
+* Basic property restrictions\
   This was the first per-session restriction mechanism and easily restricts the rewards based on country or Proxy/Hosting setting.\
   It is configured via:
   ```
@@ -210,7 +210,7 @@ Per-session restriction mechanisms:
     US: 50 # restrict rewards to 50% when IP is from a US located IP range
     # all other 2-char country codes are allowed here (UPPERCASE!)
   ```
-* Regex-based restriction\
+* Regex-based restrictions\
   This allows restricting the reward via regular expressions for any of the gathered information.\
   It is configured via:
   ```
@@ -219,3 +219,64 @@ Per-session restriction mechanisms:
     "^Org: Abusive Org$": 1  # restrict rewards to 1% for Abusive Org >:)
     "^.*Server Hosting.*$": 1 # restrict rewards to 1% when "Server Hosting" anywhere in the properties
   ```
+* Dynamically loaded regex-based restrictions\
+  This is quite similar to the Regex-based mechanism, but loads the restrictions from another file. The contents from that file gets refreshed periodically, so it can be updated dynamically via an external process.\
+  I'm heavily using this to add additional "proprietary" protections like a abusive use from IP-Range detection and stuff on my goerli / sepolia instances. These parts are closed source because sharing their code and detection rules would prevent them from being effective.\
+  It is configured via:
+  ```
+  ipInfoMatchRestrictedRewardFile:
+    yaml: "./ipinforewards.yaml"
+    refresh: 30 # refresh every 30 secs
+  ```
+  The format of that yaml file is as follows:
+  ```
+  restrictions:
+  - pattern: "^IP: 1\\.2\\."
+    reward: 0 # set reward to 0%
+    message: "Sorry, this faucet is not intended for farmers!"
+    blocked: true # kill session, but allow claiming the already collected reward
+  - pattern: "^ETH: 0x0000000000000000000000000000000000001337"
+    reward: 50 # set reward to 50%
+    message: "I just don't like you! Reward reduced to 50%"
+    notify: true # display message as notification
+  - pattern: "^Org: Hostingrsdotcom"
+    reward: 0
+    message: "Sorry, this faucet is not intended for farmers!"
+    blocked: "kill" # "kill" terminates the session without allowing to claim the collected rewards
+  # ...
+  ```
+
+# Wallet Fund Management
+
+There are two supported ways to manage funds in the faucet wallet.
+
+You can keep it all in the faucet wallet, which should theoretically work fine.
+Or you can use the more complex, but more secure automatic wallet refill function.
+
+## Automatic wallet refill / Vault Contract
+
+The automatic wallet refill feature allows the faucet to operate with a low-balance wallet that can be refilled automatically when it gets empty.
+A smart contract is used to protect the majority of funds and limit the funds available to the hot wallet to a specific amount. 
+
+The general idea is, that even when the faucet server gets hacked or there is a critical bug somewhere in the faucet code, the attacker can only steal the funds on the hot wallet. The funds in the vault contract are still safe in that situation because the hot wallet is limited to a specific amount.
+
+For my sepolia / goerli instances, I'm using a custom [Vault Contract](https://github.com/pk910/PoWFaucet/blob/master/docs/PoWFaucetVault.sol) to secure the funds.
+The contract basically just limits the withdrawable balance to a specific amount per interval, which can be configured by the owner via the `setAllowance(address addr, uint256 amount, uint256 interval)` function.
+
+The faucet can be configured to request funds from that contract automatically via these settings:
+```
+ethRefillContract:
+  contract: "0xA5058fbcD09425e922E3E9e78D569aB84EdB88Eb" # contract address
+  abi: '[{"inputs":[{"internalType":"address","name":"addr","type":"address"}],"name":"getAllowance","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"withdraw","outputs":[],"stateMutability":"nonpayable","type":"function"}]'
+  allowanceFn: "getAllowance" # function to get the withdrawable amount
+  allowanceFnArgs: [] # function args for getAllowance callwithdrawFnArgs
+  withdrawFn: "withdraw" # function to call for withdrawals
+  allowanceFnArgs: ["{amount}"] # function args for withdraw call
+  
+  withdrawGasLimit: 300000 # gas limit for calls
+  checkContractBalance: true # check contract balance to avoid withdrawing more than the balance
+  contractDustBalance: 1000000000000000000  # keep 1 ETH in the contract
+  triggerBalance: 1100000000000000000000  # trigger withdrawal when hot wallet balance falls below 1100 ETH
+  cooldownTime: 5430 # minimum time between withdrawal calls: 1.5h + 30sec 
+  requestAmount: 125000000000000000000 # amount to withdraw with each withdraw call: 125 ETH
+```
