@@ -14,10 +14,10 @@ You need a machine with [NodeJS](https://nodejs.org/en) `>= 14` installed. The O
   You need to change at least the following settings:
 
   * `faucetSecret`: Random secret string that should never be shared / reused anywhere. Anyone knowing this secret can claim any amount from the faucet without mining.
-  * `ethRpcHost`: Execution Layer RPC Host. The default public host is quite unreliable. Use your own node or a protected RPC provider like infura or alchemy.
-  * `ethWalletKey`: The private key for the wallet to send funds from. Use a new wallet that is not used anywhere else and send the funds that should be mineable to that wallet.
+  * `ethRpcHost`: Execution Layer RPC Host. The default public host is quite unreliable. Use your own node or a authenticated RPC provider like infura or alchemy.
+  * `ethWalletKey`: The private key for the wallet to send funds from. Use a new wallet key that is not used anywhere else and send the funds that should be mineable to that wallet.
 
-  All other settings can be left with their defaults and can be changed as needed later.
+  All other settings can be left with the default values from the example file and can be changed as needed later.
 
 * Run the faucet
   ```
