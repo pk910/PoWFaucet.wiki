@@ -74,31 +74,35 @@ For custom tokens you probably need to change these settings to reflect the inte
 
 To describe the reward calculation, it's important to understand which hashes are eligible for a reward and how the faucet processes these hashes when sent in by users.
 
-## Verification Process
-To avoid malicious users from sending in random hashes that do not meet the specified criteria, all hashes need to be verified somehow. This can lead to a extremely high verification-load on the faucet server, which is not really helpful. Instead, the faucet redistributes the verification-work for these hashes back to other randomly selected miners. These randomly selected miners ("verifiers") receive the hash and do the computation work to verify the hash is valid.
-
-The security of that validation redistribution relies on the random selection of multiple verifiers. So the miner does not know if his result gets redistributed to a honest verifier or a malicious one. There should always be 2 verifiers for each hash. If the validity-results returned from the selected verifiers differ, the hash is checked again locally.
-
-Invalid hashes or incorrect verifications always lead to a immediate session termination and loss of all collected funds.
-
 ## Eligible Hashes
 
-Hashes that are eligible for a reward need to start with a specific amount of `0`-bits. This requirement is called `difficulty` and can be configured via the `powScryptParams`.`difficulty` setting.
+Hashes that are eligible for a reward need to start with a specific number of `0`-bits. This requirement is called `difficulty` and can be configured via the `powScryptParams.difficulty` setting.
 
-Per default it is set to `11`, which seems reasonable for small testnets and test instances.
-For higher activity (> 1000 sessions) I suggest increasing the difficulty to reduce traffic and server side processing time.
+It is set to `11` by default, which seems reasonable for small testnets and test instances.
+For higher activity (> 500 sessions) I strongly suggest increasing the difficulty to reduce traffic and server side processing time.
 
-A lower difficulty is generally more user-friendly, because more hashes are found and the mining balance increases more often. But the lower the difficulty is, the higher the traffic & processing and validation load on server side will be.
+A lower difficulty is generally more user-friendly, because more hashes are found and the mining balance increases more frequently. But the lower the difficulty is, the higher the traffic & processing and validation work-load on server side will be.
 
 A difficulty of `11` means, that on average 1 of 2^11 hashes are eligible for a reward.
-With a hashrate of ~300H/s that would lead to about 1 eligible hash every 7 secs.
-
+With a average hashrate of ~300H/s that would lead to about 1 eligible hash every 7 secs for every mining session.
 
 | Difficulty       | 100 H/s | 300 H/s | 500 H/s | 800 H/s | 1000 H/s |
 | ---------------- | --------|---------|---------|---------|--------- |
 | 11               | 20,5 s  | 6,8 s   | 4,1 s   | 2,6 s   | 2 s      |
 | 12               | 41 s    | 13,6 s  | 8,2 s   | 5,1 s   | 4,1 s    |
 | 13               | 82 s    | 27,3 s  | 16,4 s  | 10,2 s  | 8,2 s    |
+
+## Verification Process
+
+To avoid malicious users from sending in random hashes that do not meet the specified criteria, all hashes need to be verified somehow. This can lead to a extremely high verification-load on the faucet server, which is not really helpful. To avoid that, the faucet is able to redistribute the verification-work for these hashes back to other randomly selected miners. These randomly selected miners ("verifiers") receive the hash and do the computation work to verify the hash is valid.
+
+The redistribution feature is optional, but active by default, and will only kick in when a specified minimum number of sessions is actively mining.
+
+The security of the validation redistribution relies on the random selection of multiple verifiers. So the miner does not know if his result gets redistributed to a honest verifier or a malicious one. There should always be 2 verifiers for each hash. If the validity-results returned from the selected verifiers differ, the hash is checked again locally.
+
+Invalid hashes or incorrect verifications always lead to a immediate session termination and loss of all collected funds.
+
+The redistribution process is highly configurable via the `verify*` settings. I suggest looking through these options as they're well described in the example config. However, the configured defaults should just work fine :)
 
 ## Reward portions
 
@@ -173,7 +177,45 @@ There are currently the following mechanisms available:
   The logic will ensure that the average mining reward will not exceed the specified limit over long term (2x`duration`).\
   In short term the reward for one day might exceed 1000ETH, but the algorithm will be more restrictive on the next day then, so in average it will meet the limit again.
   
+### Session Reward Restrictions
 
+In addition to the global reward restrictions, there are some restriction mechanisms that apply for individual sessions only.
 
+These per-session restrictions are mostly based on IP Address information, which are fetched from a remote API (https://ip-api.com, configurable via `ipInfoApi`).\
+The information gathered and used for the following restrictions looks as follows:
+```
+ETH: <Wallet-Address>
+IP: <IP-Address>
+Ident: <Browser-Fingerprint>
+Country: <Country-Code>
+Region: <Region-Code>
+City: <City-Name>
+ISP: <ISP-Name>
+Org: <Organization-Name>
+AS: <AS-Number-and-Name>
+Proxy: <true/false>
+Hosting: <true/false>
+```
 
+Per-session restriction mechanisms:
 
+* Basic property restriction\
+  This was the first per-session restriction mechanism and easily restricts the rewards based on country or Proxy/Hosting setting.\
+  It is configured via:
+  ```
+  ipRestrictedRewardShare:
+    hosting: 10 # restrict rewards to 10% when IP is from hosting range
+    proxy: 20 # restrict rewards to 20% when IP is from proxy range
+
+    US: 50 # restrict rewards to 50% when IP is from a US located IP range
+    # all other 2-char country codes are allowed here (UPPERCASE!)
+  ```
+* Regex-based restriction\
+  This allows restricting the reward via regular expressions for any of the gathered information.\
+  It is configured via:
+  ```
+  ipInfoMatchRestrictedReward:
+    "^ETH: 0x0000000.*$": 50  # restrict rewards to 50% when eth address starts with 0x0000000
+    "^Org: Abusive Org$": 1  # restrict rewards to 1% for Abusive Org >:)
+    "^.*Server Hosting.*$": 1 # restrict rewards to 1% when "Server Hosting" anywhere in the properties
+  ```
