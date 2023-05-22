@@ -56,6 +56,21 @@ Yea. This faucet benefits users that proved their unique identity by singing sta
 
 The gitcoin passport is a completely anonymous method to prove your identity. The faucet will never be able to identify the accounts that were used to sign the stamps.
 
+## Can you sell me some goerli funds instead of this mining stuff?
+
+No. Testnets are intended to be free.
+
+There are a lot of problems arising from having a value on testnet tokens and I don't think it's a reasonable way to solve the distribution problem.
+
+The introduction of a price on goerli funds lead to a massive speculation on GoETH price. There are currently more than 10M GoETH locked in the bridge / uniswap pools. These funds are not in circulation at all.\
+To get a feeling of that amount of funds: My faucet distributed a total of 500k GoETH over the whole last year. It could have distributed a lot more, but unfortunately everyone is out of funds and can't give anything to faucets...
+
+And think about the legal aspect: Transferring funds on goerli is now a taxable event in most countries.. 
+
+That's definitely not what testnets are intended for.
+
+Besides of that Ideology: There is a decentralized market to trade goerli funds for real eth. Google for it and use it if you really want to buy testnet funds.\
+But be warned: Goerli is deprecated and will be turned off at the end of the year!
 
 
 
