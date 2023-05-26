@@ -7,6 +7,8 @@ There are pre-built binaries available for the faucet via the ["latest"-Release]
 
 Just download the binary you need and run it. The faucet should generate a default `faucet-config.yaml`, which can be changed to customize the faucet for your needs.
 
+However, to avoid compatibility issues I strongly suggest building the faucet from source or using the docker image.
+
 ### Build from source
 
 You need a machine with git & [NodeJS](https://nodejs.org/en) `>= 14` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
