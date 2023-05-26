@@ -1,7 +1,6 @@
-# Setup
-## Installing the faucet
+# Installing the faucet
 
-### Use prebuilt binaries
+## Use prebuilt binaries
 
 There are pre-built binaries available for the faucet via the ["latest"-Release](https://github.com/pk910/PoWFaucet/releases/tag/latest).
 
@@ -9,7 +8,7 @@ Just download the binary you need and run it. The faucet should generate a defau
 
 However, to avoid compatibility issues I strongly suggest building the faucet from source or using the docker image.
 
-### Build from source
+## Build from source
 
 You need a machine with git & [NodeJS](https://nodejs.org/en) `>= 14` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
 
@@ -28,7 +27,7 @@ The faucet process (mining backend) needs to run all the time, so I suggest runn
 When the faucet is started for the first time, a configuration file called `faucet-config.yaml` is created.
 Read through the configuration file (there are a lot of comments that describe each setting) to customize the faucet for your needs.
 
-### Use docker image
+## Use docker image
 
 I'm maintaining a docker image for this faucet: [pk910/powfaucet:latest](https://hub.docker.com/r/pk910/powfaucet)\
 The latest tag is automatically built and published via a github action from the latest master commit.
@@ -69,7 +68,7 @@ stop container:
 
 `docker rm -f powfaucet`
 
-## Reloading & Restarting the faucet
+# Reloading & Restarting the faucet
 
 Most configuration settings can be changed without needing to restart the faucet process.
 
@@ -87,7 +86,7 @@ The faucet should reload the config file and print something like this when rece
 
 However, besides of some rare situations, all session progress is restorable after the server restarts. So it's not super critical to restart the faucet process when you need to do it.
 
-## Run it behind a webserver
+# Run it behind a webserver
 For productive setups I suggest using a more complex webserver than the built in low-level static server, because it does not support ssl, caching and stuff.
 
 To setup the faucet with a proper webserver, you just need to point the document root to the /static folder of the faucet and forward websocket (Endpoint: /pow) and api (Endpoint: /api) calls to the faucet process.
