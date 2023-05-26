@@ -1,59 +1,32 @@
 # Setup
 ## Installing the faucet
 
-You need a machine with [NodeJS](https://nodejs.org/en) `>= 14` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
+### Use prebuilt binaries
 
-* Clone the repository & install dependencies
-  ```
-  git clone https://github.com/pk910/PoWFaucet.git
-  cd PoWFaucet
-  npm install
-  ```
-* Create a copy of [faucet-config.example.yaml](https://github.com/pk910/PoWFaucet/blob/master/faucet-config.example.yaml), save it as `faucet-config.yaml` and edit it with your favorite editor.
+There are pre-built binaries available for the faucet via the ["latest"-Release](https://github.com/pk910/PoWFaucet/releases/tag/latest).
 
-  You need to change at least the following settings:
+Just download the binary you need and run it. The faucet should generate a default `faucet-config.yaml`, which can be changed to customize the faucet for your needs.
 
-  * `faucetSecret`: Random secret string that should never be shared / reused anywhere. Anyone knowing this secret can claim any amount from the faucet without mining.
-  * `ethRpcHost`: Execution Layer RPC Host. The default public host is quite unreliable. Use your own node or a authenticated RPC provider like infura or alchemy.
-  * `ethWalletKey`: The private key for the wallet to send funds from. Use a new wallet key that is not used anywhere else and send the funds that should be mineable to that wallet.
+### Build from source
 
-  All other settings can be left with the default values from the example file and can be changed as needed later.
+You need a machine with git & [NodeJS](https://nodejs.org/en) `>= 14` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
 
-* Run the faucet
-  ```
-  npm run start
-  ```
+Clone the repository, install dependencies & start the faucet:
+```
+git clone https://github.com/pk910/PoWFaucet.git
+cd PoWFaucet
+npm install
+npm run start
+```
 
-After doing the above steps, you should be able to access the faucet via http://localhost:8080
+After doing the above commands, you should be able to access the faucet via http://localhost:8080
 
 The faucet process (mining backend) needs to run all the time, so I suggest running it in a `screen` session or `systemd` daemon.
 
-## Reloading & Restarting the faucet
+When the faucet is started for the first time, a configuration file called `faucet-config.yaml` is created.
+Read through the configuration file (there are a lot of comments that describe each setting) to customize the faucet for your needs.
 
-Most configuration settings can be changed without needing to restart the faucet process.
-
-This is helpful because restarting the process leads to a a high number of session re-connects and might even result in a loss of rewards when loosing connectivity in time-critical situations (eg. a few secs before session timeout).
-
-To reload the configuration without restarting, you need to send a `SIGUSR1` signal to the faucet process.
-
-You can use the following command in combination with the `faucetPidFile` configuration to reload the faucet config of a running instance:
-```
-kill -SIGUSR1 $(cat ./faucet-pid.txt)
-```
-
-The faucet should reload the config file and print something like this when receiving the signal:
-`# Received SIGURS1 signal - reloading faucet config`
-
-However, besides of some rare situations, all session progress is restorable after the server restarts. So it's not super critical to restart the faucet process when you need to do it.
-
-## Run it behind a webserver
-For productive setups I suggest using a more complex webserver than the built in low-level static server, because it does not support ssl, caching and stuff.
-
-To setup the faucet with a proper webserver, you just need to point the document root to the /static folder of the faucet and forward websocket (Endpoint: /pow) and api (Endpoint: /api) calls to the faucet process.
-
-See a more detailed description and example configs for apache & nginx here: [docs/webserver-setup.md](https://github.com/pk910/PoWFaucet/blob/master/docs/webserver-setup.md)
-
-## Run it with docker
+### Use docker image
 
 I'm maintaining a docker image for this faucet: [pk910/powfaucet:latest](https://hub.docker.com/r/pk910/powfaucet)\
 The latest tag is automatically built and published via a github action from the latest master commit.
@@ -93,6 +66,31 @@ read logs:
 stop container:
 
 `docker rm -f powfaucet`
+
+## Reloading & Restarting the faucet
+
+Most configuration settings can be changed without needing to restart the faucet process.
+
+This is helpful because restarting the process leads to a a high number of session re-connects and might even result in a loss of rewards when loosing connectivity in time-critical situations (eg. a few secs before session timeout).
+
+To reload the configuration without restarting, you need to send a `SIGUSR1` signal to the faucet process.
+
+You can use the following command in combination with the `faucetPidFile` configuration to reload the faucet config of a running instance:
+```
+kill -SIGUSR1 $(cat ./faucet-pid.txt)
+```
+
+The faucet should reload the config file and print something like this when receiving the signal:
+`# Received SIGURS1 signal - reloading faucet config`
+
+However, besides of some rare situations, all session progress is restorable after the server restarts. So it's not super critical to restart the faucet process when you need to do it.
+
+## Run it behind a webserver
+For productive setups I suggest using a more complex webserver than the built in low-level static server, because it does not support ssl, caching and stuff.
+
+To setup the faucet with a proper webserver, you just need to point the document root to the /static folder of the faucet and forward websocket (Endpoint: /pow) and api (Endpoint: /api) calls to the faucet process.
+
+See a more detailed description and example configs for apache & nginx here: [docs/webserver-setup.md](https://github.com/pk910/PoWFaucet/blob/master/docs/webserver-setup.md)
 
 # ERC20 Tokens
 ## Distribute ERC20 tokens
