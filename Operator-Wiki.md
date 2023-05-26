@@ -52,7 +52,7 @@ Follow these steps to run the docker image:
    > faucetDBFile: "/config/faucet-store.db"\
    > faucetLogFile: "/config/faucet-events.log"
 
-   Also change `faucetSecret`, `ethRpcHost` & `ethWalletKey` as described in [Installing the faucet](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#installing-the-faucet)
+   Also change `faucetSecret`, `ethRpcHost` & `ethWalletKey`
 3. Start the container (change `/home/powfaucet/faucet-data` to your datadir)
    ```
    docker run -d --restart unless-stopped --name=powfaucet -v /home/powfaucet/faucet-data:/config -p 8080:8080 -it pk910/powfaucet:latest --config=/config/faucet-config.yaml
