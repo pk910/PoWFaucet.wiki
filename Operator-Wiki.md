@@ -136,11 +136,11 @@ With a average hashrate of ~300H/s that would lead to about 1 eligible hash ever
 
 To avoid malicious users from sending in random hashes that do not meet the specified criteria, all hashes need to be verified somehow. This can lead to a extremely high verification-load on the faucet server, which is not really helpful. To avoid that, the faucet is able to redistribute the verification-work for these hashes back to other randomly selected miners. These randomly selected miners ("verifiers") receive the hash and do the computation work to verify the hash is valid.
 
-The redistribution feature is optional, but active by default, and will only kick in when a specified minimum number of sessions is actively mining.
+The redistribution feature is optional, but enabled by default. For security, it will only be active in when a specified minimum number of sessions is actively mining.
 
 The security of the validation redistribution relies on the random selection of multiple verifiers. So the miner does not know if his result gets redistributed to a honest verifier or a malicious one. There should always be 2 verifiers for each hash. If the validity-results returned from the selected verifiers differ, the hash is checked again locally.
 
-Invalid hashes or incorrect verifications always lead to a immediate session termination and loss of all collected funds.
+Invalid hashes or incorrect verifications always lead to a immediate session termination and loss of all collected funds. Due to that it's not super critical if a group of malicious users manages to get a few invalid hashes validated. If they repeatedly send in invalid hashes, a invalid hash will be redistributed to a honest validator at some time. The attacker does not know where his hashes get redistributed to, but when it reaches a honest verifier, the invalid hash is detected and the attacker looses all his rewards.
 
 The redistribution process is highly configurable via the `verify*` settings. I suggest looking through these options as they're well described in the example config. However, the configured defaults should just work fine :)
 
