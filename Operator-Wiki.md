@@ -206,16 +206,17 @@ There are currently the following mechanisms available:
     # limit outflow to 1000ETH per day
     amount: 1000000000000000000000 # 1000 ETH
     duration: 86400 # 1 day
-    # apply linear reward restriction after `half of the duration` has been used
-    restrict: 43200
+    lowerLimit: -500000000000000000000 # -500 ETH (when outflow balance gets smaller or equal to this, the reward will be 0%)
+    upperLimit: 500000000000000000000 # 500 ETH
   ```
-  The logic behind that mechanism keeps track of the outflow via a time counter.\
-  The time counter initially starts at `now() - duration` and gets automatically increased if it falls below `now() - duration` anytime.\
-  Whenever a session gets rewarded for anything, the appropriate time value (`reward / (amount/duration)`) gets added to the counter, which pushes it ahead of the minimum value at `now() - duration` when the mining activity exceeds the outflow amount.\
-  When the time counter exceeds `now() - restrict`, the actual restriction kicks in and limits the reward linearly according to `now() - timeCounter`.
+  The logic behind that mechanism keeps track of the outflow via a internal outflow balance.\
+  The outflow balance initially starts 0 and gets increased by amount/duration every second.\
+  Whenever a session gets rewarded for anything, the reward amount gets subtracted from the outflow balance.\
+  When the outflow balance gets negative, there is more mining activity than the allowed outflow and the reward is reduced linearly down to 0% the closer it gets to `lowerLimit`.\
+  When the outflow balance gets positive, there is less mining activity than allowed. The positive balance is a 'buffer' for activity spikes. The balance won't grow higher than `upperLimit`.
 
-  The logic will ensure that the average mining reward will not exceed the specified limit over long term (2x`duration`).\
-  In short term the reward for one day might exceed 1000ETH, but the algorithm will be more restrictive on the next day then, so in average it will meet the limit again.
+  The logic will ensure that the average mining reward will not exceed the specified limit over long term.\
+  In short term the reward for one day might exceed the limit, but the algorithm will be more restrictive on the next day then (negative outflow balance), so in average it will meet the limit again.
   
 ### Session Reward Restrictions
 
