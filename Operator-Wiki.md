@@ -206,7 +206,7 @@ There are currently the following mechanisms available:
     # limit outflow to 1000ETH per day
     amount: 1000000000000000000000 # 1000 ETH
     duration: 86400 # 1 day
-    lowerLimit: -500000000000000000000 # -500 ETH (when outflow balance gets smaller or equal to this, the reward will be 0%)
+    lowerLimit: -500000000000000000000 # -500 ETH
     upperLimit: 500000000000000000000 # 500 ETH
   ```
   The logic behind that mechanism keeps track of the outflow via a internal outflow balance.\
