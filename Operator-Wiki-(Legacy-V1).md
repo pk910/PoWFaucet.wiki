@@ -1,6 +1,6 @@
 This operator wiki describes the v1 version of the faucet.
 
-To install & configure v2, check out the Operator Wiki V2
+To install & configure v2, check out the [Operator Wiki V2](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki)
 
 # Installing the faucet
 
