@@ -1,3 +1,7 @@
+This operator wiki describes the v1 version of the faucet.
+
+To install & configure v2, check out the Operator Wiki V2
+
 # Installing the faucet
 
 ## Use prebuilt binaries
