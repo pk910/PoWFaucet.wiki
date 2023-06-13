@@ -4,21 +4,13 @@ To install & configure v2, check out the Operator Wiki V2
 
 # Installing the faucet
 
-## Use prebuilt binaries
-
-There are pre-built binaries available for the faucet via the ["latest"-Release](https://github.com/pk910/PoWFaucet/releases/tag/latest).
-
-Just download the binary you need and run it. The faucet should generate a default `faucet-config.yaml`, which can be changed to customize the faucet for your needs.
-
-However, to avoid compatibility issues I strongly suggest building the faucet from source or using the docker image.
-
 ## Build from source
 
 You need a machine with git & [NodeJS](https://nodejs.org/en) `>= 14` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
 
 Clone the repository, install dependencies & start the faucet:
 ```
-git clone https://github.com/pk910/PoWFaucet.git
+git clone -b v1 https://github.com/pk910/PoWFaucet.git
 cd PoWFaucet
 npm install
 npm run start
@@ -33,7 +25,7 @@ Read through the configuration file (there are a lot of comments that describe e
 
 ## Use docker image
 
-I'm maintaining a docker image for this faucet: [pk910/powfaucet:latest](https://hub.docker.com/r/pk910/powfaucet)\
+I'm maintaining a docker image for this faucet: [pk910/powfaucet:v1-latest](https://hub.docker.com/r/pk910/powfaucet)\
 The latest tag is automatically built and published via a github action from the latest master commit.
 
 Follow these steps to run the docker image:
@@ -42,9 +34,9 @@ Follow these steps to run the docker image:
    mkdir faucet-data
    cd faucet-data
    ```
-2. Download a copy of [faucet-config.example.yaml](https://github.com/pk910/PoWFaucet/blob/master/faucet-config.example.yaml) and save as `faucet-config.yaml`
+2. Download a copy of [faucet-config.example.yaml](https://github.com/pk910/PoWFaucet/blob/v1/faucet-config.example.yaml) and save as `faucet-config.yaml`
    ```
-   wget https://raw.githubusercontent.com/pk910/PoWFaucet/master/faucet-config.example.yaml
+   wget https://raw.githubusercontent.com/pk910/PoWFaucet/v1/faucet-config.example.yaml
    cp faucet-config.example.yaml faucet-config.yaml
    ```
 
@@ -59,7 +51,7 @@ Follow these steps to run the docker image:
    Also change `faucetSecret`, `ethRpcHost` & `ethWalletKey`
 3. Start the container (change `/home/powfaucet/faucet-data` to your datadir)
    ```
-   docker run -d --restart unless-stopped --name=powfaucet -v /home/powfaucet/faucet-data:/config -p 8080:8080 -it pk910/powfaucet:latest --config=/config/faucet-config.yaml
+   docker run -d --restart unless-stopped --name=powfaucet -v /home/powfaucet/faucet-data:/config -p 8080:8080 -it pk910/powfaucet:v1-latest --config=/config/faucet-config.yaml
    ```
 
 You should now be able to access the faucet via http://localhost:8080
