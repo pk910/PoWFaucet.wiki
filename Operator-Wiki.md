@@ -2,6 +2,13 @@ This operator wiki describes the v2 version of the faucet.
 
 To install & configure v1, check out the [Operator Wiki (Legacy V1)](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki-(Legacy-V1))
 
+# Upgrading from V1
+
+The faucet database & configuration is not compatible between V1 & V2.
+
+In order to upgrade a V1 instance, you need to delete the old `faucet-store.db` and recreate the configuration [from scratch](https://github.com/pk910/PoWFaucet/blob/master/faucet-config.example.yaml).
+
+
 # Installing the faucet
 ## Use Release with local NodeJS
 
@@ -541,10 +548,10 @@ The most important settings are the following:
 * `powShareReward`: The reward a session gets for sending in a eligible hash
 * `powSessionTimeout`: The maximum time a user may mine on the faucet.\
 Keep in mind that abusive users might use unowned devices for mining. So don't make this too long and eg. use captchas to enforce some user interaction.
-* `powDifficulty`: This is the difficulty of the mining algorithm. See [Eligable Hashes]() for more details.
+* `powDifficulty`: This is the difficulty of the mining algorithm. See [Eligable Hashes](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#eligible-hashes) for more details.
 * `powHashrateSoftLimit` / `powHashrateHardLimit` This controls the max allowed hashrate that can be used to mine on the faucet. The soft limit is enforced client side only, and might be slightly inaccurate with clock drifts. To prevent abusive users from working around that client side limitation, the hard limit is checked on server side. It should be slightly higher than the soft limit to avoid unwanted nonce rejections due to client side inaccuracies.
 
-Take a look into [Eligable Hashes]() & [Hash Verification Process]() for more details about the other configuration settings.
+Take a look into [Eligable Hashes](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#eligible-hashes) & [Hash Verification Process](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#hash-verification-process) for more details about the other configuration settings.
 
 All other settings default to the values specified in the configuration summary below and can be left out entirely to make the config more readable.
 
@@ -687,6 +694,22 @@ The security of the validation redistribution relies on the random selection of 
 Invalid hashes or incorrect verifications always lead to a immediate session termination and loss of all collected funds. Due to that, it's not super critical if a group of malicious users manages to get a few invalid hashes validated. If they repeatedly send in invalid hashes, a invalid hash will be redistributed to a honest validator at some time. The attacker does not know where his hashes get redistributed to, but when an invalid hash reaches a honest verifier, the invalidity is detected and the attacker looses all his rewards.
 
 The redistribution process is highly configurable via the `verify*` settings. I suggest looking through these options as they're well described in the example config. However, the configured defaults should just work fine :)
+
+### Reward portions
+
+The rewards that accumulates during mining is a combination of two reward portions:
+* Reward for eligible hashes
+* Reward for verifying hashes from other miners
+
+The reward for eligible hashes can be configured via the `powShareReward` option.
+It is also the base value (100%) for all other reward / penalty options.
+
+The reward for verifications can be configured via the `verifyMinerRewardPerc` option and penalties for not doing those verifications via the `verifyMinerMissPenaltyPerc` option.
+Both settings are percental values based on `powShareReward`. So setting `verifyMinerRewardPerc` to eg. `15` means 15% of `powShareReward` are rewarded for doing a verification.
+
+The verification reward mostly benefits slow miners that don't find many eligible hashes themselves. But it shouldn't be too high to avoid farming these rewards without actually mining. I'm using a reward of 10% and a penalty of 15% on goerli & sepolia, which works well for a long time now :)
+
+As described above, there should always be at least 2 verifiers for each hash to avoid malicious verifier behavior. The number of verifiers can be configured via the `verifyMinerIndividuals` setting. Keep in mind that the reward specified by `verifyMinerRewardPerc` will be paid to each verifier, so the total reward for every eligible hash from a operator perspective is `powShareReward + verifyMinerIndividuals * (powShareReward / 100 * verifyMinerRewardPerc)`
 
 ## Module: `recurring-limits`
 
