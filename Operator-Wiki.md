@@ -100,6 +100,13 @@ stop container:
 
 `docker rm -f powfaucet`
 
+# Run it behind a webserver
+For productive setups I suggest using a more complex webserver than the built in low-level static server, because it does not support ssl, caching and stuff.
+
+To setup the faucet with a proper webserver, you just need to point the document root to the /static folder of the faucet and forward websocket (Endpoint: /pow) and api (Endpoint: /api) calls to the faucet process.
+
+See a more detailed description and example configs for apache & nginx here: [docs/webserver-setup.md](https://github.com/pk910/PoWFaucet/blob/master/docs/webserver-setup.md)
+
 # Reloading & Restarting the faucet
 
 Most configuration settings can be changed without needing to restart the faucet process.
@@ -118,12 +125,11 @@ The faucet should reload the config file and print something like this when rece
 
 However, all session progress is restored from the database when the server restarts. Nothing is lost, so it's not super critical to restart the faucet process when you need to do it.
 
-# Run it behind a webserver
-For productive setups I suggest using a more complex webserver than the built in low-level static server, because it does not support ssl, caching and stuff.
+# Demo Instances
 
-To setup the faucet with a proper webserver, you just need to point the document root to the /static folder of the faucet and forward websocket (Endpoint: /pow) and api (Endpoint: /api) calls to the faucet process.
+To demonstrate some scenarios with different protection methods, I've created a bunch of demo instances of the faucet.
 
-See a more detailed description and example configs for apache & nginx here: [docs/webserver-setup.md](https://github.com/pk910/PoWFaucet/blob/master/docs/webserver-setup.md)
+You can find them here: [https://github.com/pk910/PoWFaucet/blob/master/docs/demo/README.md](https://github.com/pk910/PoWFaucet/blob/master/docs/demo/README.md)
 
 # Distribute ERC20 tokens
 
@@ -561,10 +567,13 @@ modules:
     powHashrateSoftLimit: 1000 # soft limit (enforced client side)
     powHashrateHardLimit: 1100 # hard limit (reject shares with too high nonces)
 
-	# number of 0-bits a hash needs to start with to be eligible for a reward
+    # number of 0-bits a hash needs to start with to be eligible for a reward
     powDifficulty: 11
+    
+    ## all settings below can be left out to keep the config more readable.
+    ## these settings default to the values specified below.
 
-	# penalty for not responding to a verification request (percent of powShareReward)
+    # penalty for not responding to a verification request (percent of powShareReward)
     # shouldn't be too high as this can happen regularily in case of connection loss or so
     verifyMinerMissPenaltyPerc: 10  # 10% of powShareReward
 
@@ -680,6 +689,29 @@ Invalid hashes or incorrect verifications always lead to a immediate session ter
 The redistribution process is highly configurable via the `verify*` settings. I suggest looking through these options as they're well described in the example config. However, the configured defaults should just work fine :)
 
 ## Module: `recurring-limits`
+
+This module allows defining restrictions for recurring users.
+
+These restrictions are based on IP and/or ETH wallet address. There can be multiple restrictions defined for different amounts / durations.
+
+Keep in mind that session data gets removed from the database after the time defined by the global `sessionCleanup` setting. The restrictions specified in this module can only aggregate the numbers from that time frame.
+
+```
+modules:
+  recurring-limits:
+    # enable / disable recurring limits protection
+    enabled: true
+
+    limits: # array of individual limits, which all need to be passed
+      - limitCount: 10 # limit number of sessions to 10
+        duration: 3600 # aggregate data from last 1 hour
+      - limitCount: 100 # limit number of sessions to 100
+        limitAmount: 10000000000000000000 # limit total drop amount to 10 ETH
+        duration: 86400 # aggregate data from last 1 day 
+      - limitAmount: 20000000000000000000 # 20 ETH
+        duration: 172800 # 5 days
+        byAddrOnly: true
+```
 
 # Wallet Fund Management
 
