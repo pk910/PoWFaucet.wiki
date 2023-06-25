@@ -322,6 +322,58 @@ modules:
     upperLimit: 50000000000 # 500 ETH (used as buffer from less-active periods for activity spikes)
 ```
 
+## Module: `github`
+
+This module adds the ability to authenticate with a github account before session start.\
+Besides of strict barriers, the authentication can also be made optional to apply reward factors based on github profile stats.
+
+The github module needs a github api key & secret to handle the oauth authentication flow.\
+To register a github application, head over to the [Github Developer Settings](https://github.com/settings/developers) and register a "OAuth App".\
+The Authorization callback URL for the faucet is `{faucet-host}/api/githubCallback`  (replace {faucet-host} with your hostname)
+
+Note, that the callback URL specified within the github app settings matches to subdomains as well.\
+So for all my faucets running under xy-faucet.pk910.de, I can use the same github app with the callback url set to `https://pk910.de/api/githubCallback`. That URL doesn't need to work, its just used as a pattern. When the authentication workflow is triggered from a valid subdomain, the oauth flow will automatically redirect to the correct subdomain on completion.\
+Also see [github documentation](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#redirect-urls) on this.
+
+```
+modules:
+  ## Github login protection
+  github:
+    # enable / disable github login protection
+    enabled: true
+
+    # github api credentials
+    appClientId: "" # client id from github app
+    appSecret: "" # app secret from github app
+
+    # authentication timeout
+    authTimeout: 86400
+
+    # github account checks
+    checks:
+      - required: true # easiest cheack - just requires being logged in
+     	
+      - minAccountAge: 604800 # min account age (7 days)
+        minRepoCount: 10 # min number of repositories (includes forked ones)
+        minFollowers: 10 # min number of followers
+        minOwnRepoCount: 5 # min number of own repos (non-forked)
+        minOwnRepoStars: 5 # min number of stars on own repos (non-forked)
+        required: true # require passing this check or throw error
+        message: "Your github account does not meet the minimum requirements" # custom error message
+
+      - minFollowers: 50
+        minOwnRepoCount: 10
+        minOwnRepoStars: 1000
+        rewardFactor: 2 # double reward if account looks trustful
+
+    # recurring restrictions based on github account
+    restrictions:
+      # max 10 sessions / 10 ETH per day for each github account
+      - limitCount: 10
+        limitAmount: 10000000000000000000 # 10 ETH
+        duration: 86400 # 1 day
+```
+
 ## Module: `ipinfo`
 
 This module fetches IP related information form an external API and allows defining restrictions based on that.
