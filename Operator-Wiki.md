@@ -18,7 +18,7 @@ You need a machine with [NodeJS](https://nodejs.org/en) `>= 14` installed.
 
 Download `powfaucet-server-all.tar.gz` from the latest release and run the following commands to start the faucet:
 ```
-tar -xfz powfaucet-server-all.tar.gz
+tar -xzf powfaucet-server-all.tar.gz
 ./run-faucet.sh
 ```
 
