@@ -296,8 +296,6 @@ To keep track of the outflow, the module uses an internal "outflow balance".\
 The outflow balance initially starts at 0 and gets increased by the configured amount (`amount`/`duration`) every second.\
 Whenever a session gets a reward assigned, that amount is subtracted from the outflow balance.
 
-But what does that outflow balance "mean"?
-
 When the outflow balance gets negative, there are more funds requested than the outflow limit allows and the reward is reduced. The reduction is applied linearly down to 0% the closer the outflow balance gets to `lowerLimit`.
 
 When the outflow balance gets positive, there are less funds requested than allowed. The positive balance is a 'buffer' for future activity spikes. However, the balance won't grow higher than `upperLimit`.
