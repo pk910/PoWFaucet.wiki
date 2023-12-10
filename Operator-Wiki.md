@@ -618,7 +618,7 @@ modules:
     powSessionTimeout: 18000   # 5h
 
     # maximum number of seconds a session can idle (no connection to server) until it gets closed
-    powIdleTimeout: 10 # 30min
+    powIdleTimeout: 1800 # 30min
 
     # maximum allowed mining hashrate (will be throttled to this rate when faster)
     powHashrateSoftLimit: 1000 # soft limit (enforced client side)
