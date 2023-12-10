@@ -717,7 +717,7 @@ modules:
 
 ### Eligible Hashes
 
-Hashes that are eligible for a reward need to start with a specific number of `0`-bits. This requirement is called difficulty and can be configured via the `difficulty` setting within the `pow` module.
+Hashes that are eligible for a reward need to start with a specific number of `0`-bits. This requirement is called difficulty and can be configured via the `powDifficulty` setting within the `pow` module.
 
 It is set to `11` by default, which seems reasonable for small testnets and test instances.
 For higher activity (> 500 sessions) I strongly suggest increasing the difficulty to reduce traffic and server side processing time.
