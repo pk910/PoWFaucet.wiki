@@ -33,7 +33,7 @@ Read through the configuration file to customize the faucet for your needs.
 
 The configuration is also described more detailed in this wiki.
 
-## User all-in-one executable from Release
+## Use all-in-one executable from Release
 
 There are also distribution specific all-in-one executables available for windows and linux. These executables are basically standalone nodejs binaries with the faucet scripts and the static folder baked in. There is no local NodeJS installation required to run these executables.\
 This works fine for testing environments, but I recommend using a locally installed NodeJs for better performance.
