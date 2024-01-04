@@ -41,7 +41,7 @@ This works fine for testing environments, but I recommend using a locally instal
 
 ## Build from source
 
-To build the faucet from source, you need a machine with git & [NodeJS](https://nodejs.org/en) `>= 14` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
+To build the faucet from source, you need a machine with git & [NodeJS](https://nodejs.org/en) `>= 20` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
 
 Clone the repository, install dependencies & build the faucet:
 ```
