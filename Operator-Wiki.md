@@ -43,11 +43,15 @@ This works fine for testing environments, but I recommend using a locally instal
 
 To build the faucet from source, you need a machine with git & [NodeJS](https://nodejs.org/en) `>= 14` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
 
-Clone the repository, install dependencies & start the faucet:
+Clone the repository, install dependencies & build the faucet:
 ```
 git clone https://github.com/pk910/PoWFaucet.git
 cd PoWFaucet
 npm install
+cd faucet-client
+npm install
+node ./build-client.js
+cd ..
 npm run start
 ```
 
