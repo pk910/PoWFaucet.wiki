@@ -1,76 +1,73 @@
-## What is this?
+## Welcome to Our Testnet Faucet
 
-This project is a proof-of-work secured faucet for EVM based blockchains.
+Hello and thank you for visiting our Ethereum testnet faucet! This tool is designed to help developers like you get the test funds you need for free. These funds are for testing your projects on blockchain networks, where you can experiment and develop without worrying about costs.
 
-A testnet faucet is a tool that allows users to receive testnet funds for developing, testing or other stuff.
-Unfortunately a lot of faucets for the public ETH testnets have been drained by farmers and bots, which lead to a lack of working faucets and a really bad developer-experience.
+### What is a Testnet Faucet?
 
-This faucet tries to solve these problems by providing a all time reliable way to gather small amounts of funds.
-As a protection method, this faucet uses a proof-of-work based process, that prevents malicious users or bots from draining all the available funds.
+A testnet faucet is like a tap that drips free "test money" or tokens on blockchain networks designed for developers. You can use these tokens to try out your blockchain applications in a safe environment that mimics the real Ethereum network, but without any real-world value.
 
-For clarification: This faucet does NOT generate new coins with the "mining" process. It's just a protection method! If you want to run your own instance you need to transfer the mineable funds to the faucet wallet yourself!
+### Why Do We Need a Faucet?
 
-## What is the hashpower used for?
-Simple answer: Nothing.
+Many developers need these tokens to test their projects, but sometimes, people use bots to collect all these free tokens, leaving nothing for others. We created this faucet to solve that problem, ensuring everyone can get a fair amount of tokens when they need them.
 
-The hashpower is only used as a protection method. Basically users pay for the mined funds with the used processing power, which is a limiting factor for everyone.
+### How Our Faucet Protects Itself and You
 
-In addition to that, IP based restrictions are enforced to avoid mass-mining from single entities.
+To keep our faucet working well and fairly, we've implemented several protection methods. Here are the ways we ensure the distribution is secure and equitable:
 
-## What is the faucet technically working on?
-The client is searching for "scrypt" hashes that meet specific criteria to be eligible for a reward.
+- **Mining**: In public versions, your computer may need to solve cryptographic puzzles to earn tokens. This stops bots because it requires real computing effort.
+- **IP-Limitations**: We limit how many tokens can be requested from a single internet address to prevent one person from taking too much.
+- **Wallet Balance Limitations/Requirements**: Sometimes, we require that your wallet already contains some tokens. This shows you're genuinely using the blockchain.
+- **Gitcoin Passport Score**: Having a higher score might get you more tokens or quicker access.
+- **Login with GitHub**: Logging in with your GitHub account helps verify your identity.
+- **Zupass Ticket Authentication**: A secure method to ensure you're a legitimate user.
 
-On high level, a hash function is a cryptographic one-way function that generates a fixed-size output from a specific input.
+### The Testnets We Support
 
-Eg. hashing "test" with SHA256 results in "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08".
-Generating such a hash requires some computation work and (most important) you cannot revert the hash back to the input. You'd have to try any input and check the hash to find the correct input.
+Our service currently offers tokens for these testnets:
+- **Holesky**
+- **Sepolia**
+- **Ephemery**
 
-So, if I want you to give me the input for a hash that starts with "000000", you'd have to repeatedly try random inputs to find a hash that matches that.
-When using this faucet, the client is basically working on generating such hashes all the time and on all available CPU cores (worker count).
+Each one provides different opportunities and environments for testing your projects.
 
-It uses "semi-random" inputs and checks the resulting hashes for specific criteria.
-In particular, the hashes need to start with a specific number of 0-bits (12 currently on goerli).
-When such a hash is found, the input is sent back to the server to get a small reward for it.
-The more hashes are found, the higher the reward gets (that's what you can see on the faucet page).
+### How to Use Our Faucet
 
+Using our faucet is straightforward:
+1. Enter your wallet address on our page.
+2. If mining is necessary, the mining process will start automatically after you submit your address. You can stop mining at any time once you reach the minimum amount that can be withdrawn.
 
-There is no way for the client to "craft" eligible inputs without hashing random inputs and checking the result, that's what it is "working on".
+### Why It’s Great to Use Our Faucet
 
-By sending in the eligible inputs, the client actually "proves" that it is doing the computation work to find them.
+Our faucet gives you a reliable and safe way to get the test tokens you need. It helps keep the playing field level for all developers, whether you're a beginner or an expert. Plus, it's a fantastic resource for trying new things without any cost.
 
-That's why it is called "Proof of Work".
+### What You Should Know
 
-## Can I use my GPU to mine?
+- **No GPU Mining**: Our system doesn’t allow powerful computer graphics cards to mine tokens because it would be unfair to those who don’t have them.
+- **No Selling Testnet Funds**: These tokens are free and should not be sold. They're for testing only, and selling them goes against the spirit of the testnet.
 
-No. There is no real benefit of allowing GPU mining in this faucet.
+### Looking Ahead
 
-As already explained: The hashpower is not used to compute anything useful that requires a huge amount of processing time. It's only a protection method that relies on the fact that every user is limited by the same technology. 
+We’re always working to make our faucet better and more helpful for developers. We welcome your feedback and suggestions as we aim to support the community and improve our services.
 
-If GPU mining in this faucet is enabled, it'd lead to a massive increased difficulty to get the same level of protection as before again. It'd also force everyone to use their GPU, which if not really fair given the immense performance gap of consumer to gaming/minging rigs ;)
+## The Risks of Valuing Testnet Funds
 
-The faucet is intentionally limited to CPU mining as this is most compatible with all major browsers and devices.
+Placing a market value on testnet funds can lead to several negative outcomes that are detrimental to the development and testing environments these funds are intended to support:
 
-## Can I increase my reward?
+- **Speculation Over Utility**: When testnet funds are given a price, they are often hoarded for potential financial gain rather than used for their intended purpose of testing and development. This shifts the focus from innovation to investment.
+- **Locking Funds in Bridges and Trading Pools**: Assigning value to these funds leads to them being locked in trading mechanisms like bridges and pools. This removes a significant amount of tokens from active circulation, which are then unavailable for testing.
+- **Increased Hacking Attempts**: Valuable testnet tokens become targets for hackers, jeopardizing the security of test projects and increasing the risk for all users involved.
+- **Tax Implications**: In many jurisdictions, transferring or using valued testnet funds could be considered a taxable event, complicating the development process with unnecessary legal and financial concerns.
 
-Yea. This faucet benefits users that proved their unique identity by singing stamps via [Gitcoin Passport](https://passport.gitcoin.co/#/welcome).
+### Our Commitment
 
-The gitcoin passport is a completely anonymous method to prove your identity. The faucet will never be able to identify the accounts that were used to sign the stamps.
+At our faucet, we are committed to the principle of free and open distribution of testnet funds. We strongly discourage the trading or farming of these tokens for the following reasons:
 
-## Can you sell me some goerli funds instead of this mining stuff?
+- There's absolutely no reason to treat testnet funds as commodities. Their sole purpose is to aid in development and testing.
+- Trading or speculating with testnet funds goes against the spirit of collaborative development and open-source testing environments.
+- We have observed the consequences of this firsthand with the Goerli testnet. Despite the large amount of GoETH locked in speculation and trading pools, the availability of these funds for actual testing did not improve. Over the lifetime of our faucet, while over 10 million GoETH were locked away, only about 1 million GoETH were distributed for development purposes.
 
-No. Testnets are intended to be free.
+We will continue to distribute testnet funds freely and without cost, ensuring they remain a tool for development rather than a means for financial gain. We will never sell testnet funds for money, engage in trading them, or use them for any kind of speculation.
 
-There are a lot of problems arising from having a value on testnet tokens and I don't think it's a reasonable way to solve the distribution problem.
+## Ready to Start Testing?
 
-The introduction of a price on goerli funds lead to a massive speculation on GoETH price. There are currently more than 10M GoETH locked in the bridge / uniswap pools. These funds are not in circulation at all.\
-To get a feeling of that amount of funds: My faucet distributed a total of 500k GoETH over the whole last year. It could have distributed a lot more, but unfortunately everyone is out of funds and can't give anything to faucets...
-
-And think about the legal aspect: Transferring funds on goerli is now a taxable event in most countries.. 
-
-That's definitely not what testnets are intended for.
-
-Besides of that Ideology: There is a decentralized market to trade goerli funds for real eth. Google for it and use it if you really want to buy testnet funds.\
-But be warned: Goerli is deprecated and will be turned off at the end of the year!
-
-
-
+Join our community of developers using our faucet to power their blockchain projects. Get started today and make sure you have the resources you need to succeed in the exciting world of blockchain technology.
