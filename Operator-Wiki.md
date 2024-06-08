@@ -1,13 +1,5 @@
 This operator wiki describes the v2 version of the faucet.
 
-To install & configure v1, check out the [Operator Wiki (Legacy V1)](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki-(Legacy-V1))
-
-# Upgrading from V1
-
-The faucet database & configuration is not compatible between V1 & V2.
-
-In order to upgrade a V1 instance, you need to delete the old `faucet-store.db` and recreate the configuration [from scratch](https://github.com/pk910/PoWFaucet/blob/master/faucet-config.example.yaml).
-
 
 # Installing the faucet
 ## Use Release with local NodeJS
@@ -136,11 +128,30 @@ The faucet should reload the config file and print something like this when rece
 
 However, all session progress is restored from the database when the server restarts. Nothing is lost, so it's not super critical to restart the faucet process when you need to do it.
 
+# Updating the faucet
+
+To update the faucet, you just need to load the latest release and overwrite the existing files. The faucet automatically upgrades a existing database when needed.
+
 # Demo Instances
 
 To demonstrate some scenarios with different protection methods, I've created a bunch of demo instances of the faucet.
 
 You can find them here: [https://github.com/pk910/PoWFaucet/blob/master/docs/demo/README.md](https://github.com/pk910/PoWFaucet/blob/master/docs/demo/README.md)
+
+# Embed faucet into a existing Website
+
+Since `v2.2.3` the powfaucet UI can be embedded as a independent component to an existing website. This allows a wide range of customization as the faucet can be styled for custom needs.
+
+You can find a example implementation that loads the demo1-instance as component to a jsfiddle site here: [https://jsfiddle.net/pk910/nf1k9vxq](https://jsfiddle.net/pk910/nf1k9vxq)
+
+Please note that the faucet process still needs to be running and provide the api/ws endpoints. I also recommend always loading the faucet script & style from the faucet process to avoid incompatible versions during upgrades.
+
+For security, the faucet needs to explicitly allow embedding from certain origins via the configurable cors policies:
+```yaml
+# allow external sites embedding this faucet
+corsAllowOrigin:
+- "https://fiddle.jshell.net"
+```
 
 # Distribute ERC20 tokens
 
