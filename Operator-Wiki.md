@@ -142,9 +142,50 @@ You can find them here: [https://github.com/pk910/PoWFaucet/blob/master/docs/dem
 
 Since `v2.2.3` the powfaucet UI can be embedded as a independent component to an existing website. This allows a wide range of customization as the faucet can be styled for custom needs.
 
-You can find a example implementation that loads the demo1-instance as component to a jsfiddle site here: [https://jsfiddle.net/pk910/nf1k9vxq](https://jsfiddle.net/pk910/nf1k9vxq)
+You can find a example implementation that loads the demo1-instance as a component to a jsfiddle site here: [https://jsfiddle.net/pk910/nf1k9vxq](https://jsfiddle.net/pk910/nf1k9vxq)
 
-Please note that the faucet process still needs to be running and provide the api/ws endpoints. I also recommend always loading the faucet script & style from the faucet process to avoid incompatible versions during upgrades.
+The integration is easily done with the following steps:
+1. Install the faucet and make the faucet site accessible via a public reachable URL
+2. Add faucet style to the page you want to show the faucet on
+  ```html
+  <link rel="Stylesheet" type="text/css" href="https://faucet.example.com/css/powfaucet.css">
+  ```
+3. Add faucet script to the page you want to show the faucet on
+  ```html
+  <script src="https://faucet.example.com/js/powfaucet.js"></script>
+  ```
+4. Add container element where the faucet gets rendered to
+  ```html
+  <div class="faucet-bootstrap" id="powfaucet"></div>
+  ```
+5. Initialize & render the faucet
+  ```html
+<script type="text/javascript">
+  (function() {
+  // get container element
+  var container = document.getElementById("powfaucet");
+
+  // faucet UI config
+  var baseUrl = "https://faucet.example.com";
+  var config = {
+    apiUrl: baseUrl + "/api",
+    wsBaseUrl: baseUrl.replace(/^http/, "ws") + "/ws",
+    imagesUrl: baseUrl + "/images",
+    minerSrc: {
+      scrypt: baseUrl + "/js/powfaucet-worker-sc.js",
+      cryptonight: baseUrl + "/js/powfaucet-worker-cn.js",
+      argon2: baseUrl + "/js/powfaucet-worker-a2.js",
+    }
+  };
+
+  // render UI
+  PoWFaucet.initializeFaucet(container, config);
+})();
+</script>
+  ```
+
+
+I recommend to always load the faucet script & style from the faucet process instead of including these js/css files in your site to avoid incompatible versions during faucet updates.
 
 For security, the faucet needs to explicitly allow embedding from certain origins via the configurable cors policies:
 ```yaml
