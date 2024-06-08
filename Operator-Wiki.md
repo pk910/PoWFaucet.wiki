@@ -110,34 +110,6 @@ To setup the faucet with a proper webserver, you just need to point the document
 
 See a more detailed description and example configs for apache & nginx here: [docs/webserver-setup.md](https://github.com/pk910/PoWFaucet/blob/master/docs/webserver-setup.md)
 
-# Reloading & Restarting the faucet
-
-Most configuration settings can be changed without needing to restart the faucet process.
-
-This is helpful because restarting the process leads to a a high number of session re-connects and might even result in a loss of rewards when loosing connectivity in time-critical situations (eg. a few secs before session timeout).
-
-To reload the configuration without restarting, you need to send a `SIGUSR1` signal to the faucet process.
-
-You can use the following command in combination with the `faucetPidFile` configuration to reload the faucet config of a running instance:
-```
-kill -SIGUSR1 $(cat ./faucet-pid.txt)
-```
-
-The faucet should reload the config file and print something like this when receiving the signal:
-`# Received SIGURS1 signal - reloading faucet config`
-
-However, all session progress is restored from the database when the server restarts. Nothing is lost, so it's not super critical to restart the faucet process when you need to do it.
-
-# Updating the faucet
-
-To update the faucet, you just need to load the latest release and overwrite the existing files. The faucet automatically upgrades a existing database when needed.
-
-# Demo Instances
-
-To demonstrate some scenarios with different protection methods, I've created a bunch of demo instances of the faucet.
-
-You can find them here: [https://github.com/pk910/PoWFaucet/blob/master/docs/demo/README.md](https://github.com/pk910/PoWFaucet/blob/master/docs/demo/README.md)
-
 # Embed faucet into a existing Website
 
 Since `v2.2.3` the powfaucet UI can be embedded as a independent component to an existing website. This allows a wide range of customization as the faucet can be styled for custom needs.
@@ -193,6 +165,34 @@ For security, the faucet needs to explicitly allow embedding from certain origin
 corsAllowOrigin:
 - "https://fiddle.jshell.net"
 ```
+
+# Reloading & Restarting the faucet
+
+Most configuration settings can be changed without needing to restart the faucet process.
+
+This is helpful because restarting the process leads to a a high number of session re-connects and might even result in a loss of rewards when loosing connectivity in time-critical situations (eg. a few secs before session timeout).
+
+To reload the configuration without restarting, you need to send a `SIGUSR1` signal to the faucet process.
+
+You can use the following command in combination with the `faucetPidFile` configuration to reload the faucet config of a running instance:
+```
+kill -SIGUSR1 $(cat ./faucet-pid.txt)
+```
+
+The faucet should reload the config file and print something like this when receiving the signal:
+`# Received SIGURS1 signal - reloading faucet config`
+
+However, all session progress is restored from the database when the server restarts. Nothing is lost, so it's not super critical to restart the faucet process when you need to do it.
+
+# Updating the faucet
+
+To update the faucet, you just need to load the latest release and overwrite the existing files. The faucet automatically upgrades a existing database when needed.
+
+# Demo Instances
+
+To demonstrate some scenarios with different protection methods, I've created a bunch of demo instances of the faucet.
+
+You can find them here: [https://github.com/pk910/PoWFaucet/blob/master/docs/demo/README.md](https://github.com/pk910/PoWFaucet/blob/master/docs/demo/README.md)
 
 # Distribute ERC20 tokens
 
