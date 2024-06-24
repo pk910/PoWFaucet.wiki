@@ -138,16 +138,8 @@ The integration is easily done with the following steps:
   var container = document.getElementById("powfaucet");
 
   // faucet UI config
-  var baseUrl = "https://faucet.example.com";
   var config = {
-    apiUrl: baseUrl + "/api",
-    wsBaseUrl: baseUrl.replace(/^http/, "ws") + "/ws",
-    imagesUrl: baseUrl + "/images",
-    minerSrc: {
-      scrypt: baseUrl + "/js/powfaucet-worker-sc.js",
-      cryptonight: baseUrl + "/js/powfaucet-worker-cn.js",
-      argon2: baseUrl + "/js/powfaucet-worker-a2.js",
-    }
+    baseUrl: "https://faucet.example.com"
   };
 
   // render UI
@@ -157,7 +149,7 @@ The integration is easily done with the following steps:
   ```
 
 
-I recommend to always load the faucet script & style from the faucet process instead of including these js/css files in your site to avoid incompatible versions during faucet updates.
+I recommend to always load the faucet script & style from the faucet process instead of including these js/css files in your site to avoid incompatible versions after faucet upgrades.
 
 For security, the faucet needs to explicitly allow embedding from certain origins via the configurable cors policies:
 ```yaml
@@ -525,6 +517,8 @@ This module checks the target wallet on mainnet whenever a session is started.\
 There are several restrictions that can be enforced:
 * `minBalance`: Minimum amount of funds the user needs to hold in his mainnet wallet to be allowed to use the faucet.
 * `minTxCount`: Minimum number of transactions the user needs to have sent from his mainnet wallet to be allowed to use the faucet.
+* `minErc20Balances`: List of minimal ERC20 token balances the user needs to hold in his mainnet wallet.
+  Each entry includes the token contract address (`address`), the number of decimals (`decimals`), the `name` and the minimum required balance (`minBalance`)  
 
 ```
 modules:
@@ -540,6 +534,13 @@ modules:
 
     # require minimum number of transactions from mainnet wallet (nonce count)
     minTxCount: 5
+
+    # require minimal erc20 token balances on mainnet wallet
+    minErc20Balances:
+      - name: "WETH"
+        address: "0x94373a4919B3240D86eA41593D5eBa789FEF3848" # WETH9 on holesky
+        decimals: 18
+        minBalance: 10000000000000000 # 0.01 WETH
 ```
 
 ## Module: `passport`
@@ -647,17 +648,17 @@ modules:
 
 This module introduces the mining requirement, this faucet is originally known for.
 
-When the module is enabled, the session rewards are not dropped immediatly. Instead, they need to be collected by providing some processing power for mining in the browser.
+When the module is enabled, the session rewards are not dropped immediately. Instead, they need to be collected by providing some processing power for mining in the browser.
 
 The module is highly configurable to control all aspects of the mining session.\
 The most important settings are the following:
 * `powShareReward`: The reward a session gets for sending in a eligible hash
 * `powSessionTimeout`: The maximum time a user may mine on the faucet.\
-Keep in mind that abusive users might use unowned devices for mining. So don't make this too long and eg. use captchas to enforce some user interaction.
+Keep in mind that abusive users might use un-owned devices for mining. So don't make this too long and eg. use captchas to enforce some user interaction.
 * `powDifficulty`: This is the difficulty of the mining algorithm. See [Eligable Hashes](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#eligible-hashes) for more details.
 * `powHashrateSoftLimit` / `powHashrateHardLimit` This controls the max allowed hashrate that can be used to mine on the faucet. The soft limit is enforced client side only, and might be slightly inaccurate with clock drifts. To prevent abusive users from working around that client side limitation, the hard limit is checked on server side. It should be slightly higher than the soft limit to avoid unwanted nonce rejections due to client side inaccuracies.
 
-Take a look into [Eligable Hashes](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#eligible-hashes) & [Hash Verification Process](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#hash-verification-process) for more details about the other configuration settings.
+Take a look into [Eligible Hashes](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#eligible-hashes) & [Hash Verification Process](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#hash-verification-process) for more details about the other configuration settings.
 
 All other settings default to the values specified in the configuration summary below and can be left out entirely to make the config more readable.
 
@@ -687,7 +688,7 @@ modules:
     ## these settings default to the values specified below.
 
     # penalty for not responding to a verification request (percent of powShareReward)
-    # shouldn't be too high as this can happen regularily in case of connection loss or so
+    # shouldn't be too high as this can happen regularly in case of connection loss or so
     verifyMinerMissPenaltyPerc: 10  # 10% of powShareReward
 
     # reward for responding to a verification request in time (percent of powShareReward)
