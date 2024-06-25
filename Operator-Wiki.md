@@ -224,7 +224,7 @@ There are various modules available, that can be enabled independendly to fit yo
 
 Add captcha protection to fornt page (session start) and/or claim page (session claim)
 
-You need to set a proper `siteKey` / `secret` from [HCaptcha](https://dashboard.hcaptcha.com/sites) or [Google / reCaptcha](https://www.google.com/recaptcha/admin)
+You need to set a proper `siteKey` / `secret` from [HCaptcha](https://dashboard.hcaptcha.com/sites), [Google / reCaptcha](https://www.google.com/recaptcha/admin) or [Cloudflare / Turnstile](https://www.cloudflare.com/products/turnstile) (since `v2.2.5`)
 
 ```
 modules:
@@ -235,6 +235,7 @@ modules:
     # captcha provider
     # hcaptcha:  HCaptcha (https://hcaptcha.com)
     # recaptcha: ReCAPTCHA (https://developers.google.com/recaptcha)
+    # turnstile: Turnstile (https://www.cloudflare.com/products/turnstile)
     provider: "hcaptcha"
 
     # captcha site key
@@ -517,7 +518,7 @@ This module checks the target wallet on mainnet whenever a session is started.\
 There are several restrictions that can be enforced:
 * `minBalance`: Minimum amount of funds the user needs to hold in his mainnet wallet to be allowed to use the faucet.
 * `minTxCount`: Minimum number of transactions the user needs to have sent from his mainnet wallet to be allowed to use the faucet.
-* `minErc20Balances`: List of minimal ERC20 token balances the user needs to hold in his mainnet wallet.
+* `minErc20Balances`: List of minimal ERC20 token balances the user needs to hold in his mainnet wallet. (since `v2.2.4`)
   Each entry includes the token contract address (`address`), the number of decimals (`decimals`), the `name` and the minimum required balance (`minBalance`)  
 
 ```
