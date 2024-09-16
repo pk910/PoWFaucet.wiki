@@ -826,6 +826,79 @@ The verification reward mostly benefits slow miners that don't find many eligibl
 
 As described above, there should always be at least 2 verifiers for each hash to avoid malicious verifier behavior. The number of verifiers can be configured via the `verifyMinerIndividuals` setting. Keep in mind that the reward specified by `verifyMinerRewardPerc` will be paid to each verifier, so the total reward for every eligible hash from a operator perspective is `powShareReward + verifyMinerIndividuals * (powShareReward / 100 * verifyMinerRewardPerc)`
 
+### `nickminer` mining algorithm
+
+Since `v2.3.0` the hashpower in the faucet can be used to vantygen keyless contract deployments as commonly used for [EIPs](https://github.com/ethereum/eips).
+The algorithm is called `nickminer` (derived from ["Nicks method"](https://medium.com/patronum-labs/nicks-method-ethereum-keyless-execution-168a6659479c)) and can be used like any other mining algorithm.
+
+There are however some extra steps needed to make the mining results usable for real onchain deployments.
+Here are the steps needed to generate a keyless deployment with a signature mined from the faucet.
+You'll need [golang](https://go.dev/doc/install) installed on your system.
+1. Install dependencies ([nick](https://github.com/pk910/nick) tool)
+```sh
+go install github.com/pk910/nick@latest
+```
+2. Prepare Transaction:
+```sh
+nick build --initcode="0x60425000"
+```
+Replace `0x60425000` with the initcode of the contract you want to deploy.
+
+In the build command output, you'll find the signature hash:
+```
+...
+Sig Hash: 0x45fe116882ed0b5439bbfca93afa1373823d3186063fc9b1d1aa440ced7f97f7  # <- this one!
+TX Hash: 0xcb18738fbdf0c28b373466d9c72dd18f0c4ea60222484c6b9a54968a76cdea9b
+...
+```
+3. Configure faucet:
+Now configure the faucet to mine addresses for this transaction.
+You can specify a suffix which clients mine on, so it needs to be at least 3 bytes (6 hex characters) long.
+In addition you can specify a prefix, which is used to further filter relevant hashes on server side.
+You also need to specify a filename where relevant matches are written to.
+```yaml
+  ## Proof of Work (mining) protection
+  pow:
+    # enable / disable PoW protection
+    enabled: true
+
+    # number of matching bits the hash needs to include from start or end to be eligible for a reward
+    powDifficulty: 19  # note: with nickminer this needs to be about 7-8 bits higher than for the other mining algorithms
+
+    # mining algorithm to use
+    powHashAlgo: "nickminer"  # scrypt / cryptonight / argon2 / nickminer
+
+    powNickMinerParams:
+      hash: "45fe116882ed0b5439bbfca93afa1373823d3186063fc9b1d1aa440ced7f97f7"  # sig hash from nick tool without 0x prefix
+      sigR: "0539"      # sig-r value, default as used by nick tool
+      sigV: 27          # sig-v value, leave as 27!
+      count: 100        # number of hashes to check in a single loop
+      suffix: "beac02"  # suffix bytes to search for (needs to be at least 2 bytes)
+      prefix: "0000"    # prefix bytes to search for (in addition to the suffix)
+
+      relevantDifficulty: 24  # number of matching bits from where results are logged to the relevantFile
+      relevantFile: "./tmp/nickminer.log" # filename to write relevant hashed to
+```
+4. Run the faucet
+Run the faucet and wait for relevant results.
+The faucet will output a file like this and append new matches as found:
+```
+0xf5003e69642af091decca15ef431589e11beac02  (d: 24): hash: 0xcb60ff3d42eea9d30a249c26a957310b57e5dfacd6c2f56b842f40682d676e8f, sigR: 0x0539, sigS: 0x075a71494c945f471480588a03b724b175004a
+0xcc6fc16c4da4530fe3ec9b9afe9d605119beac02  (d: 24): hash: 0xcb60ff3d42eea9d30a249c26a957310b57e5dfacd6c2f56b842f40682d676e8f, sigR: 0x0539, sigS: 0x0c53ce494c945f471480588a03b724b1750017
+0x9f17d858a5e7e05dc324906f90ec2fcdb9beac02  (d: 24): hash: 0xcb60ff3d42eea9d30a249c26a957310b57e5dfacd6c2f56b842f40682d676e8f, sigR: 0x0539, sigS: 0x0282df0e7d57b72642348f062eec81b29f003d
+```
+In the first column you can see the found contract addresses with matching suffix. 
+The `d:` column shows the number of matching bits, starting from the right of the suffix and continuing from the left of prefix. 
+The `sigR` & `sigS` values are the relevant information to reconstruct the full transaction to deploy the contract to the address in the first column.
+5. Build the final transaction for a mined result
+```
+nick build --initcode="0x60425000" --sig-r "0x0539" --sig-s "0x0282df0e7d57b72642348f062eec81b29f003d"
+```
+Replace sig-r & sig-s with the values returned from the faucet.
+The tool now returns the final transaction in various formats and prints the deployer & contract address.
+You can now simply go ahead funding the deployer and deploying the contract to the mined address.
+
+
 ## Module: `recurring-limits`
 
 This module allows defining restrictions for recurring users.
