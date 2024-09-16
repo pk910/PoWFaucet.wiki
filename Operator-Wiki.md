@@ -705,7 +705,7 @@ modules:
 
     
     # mining algorithm to use
-    powHashAlgo: "argon2"  # scrypt / cryptonight / argon2
+    powHashAlgo: "argon2"  # scrypt / cryptonight / argon2 / nickminer
 
     # scrypt mining parameters
     powScryptParams:
@@ -734,8 +734,15 @@ modules:
       parallelization: 1
       keyLength: 16
 
-    # number of scrypt hashs to pack into a share (should be 1, higher value just increases verification load on server side)
-    powNonceCount: 1
+    # nickminer mining parameters (see 
+    powNickMinerParams:
+      # signature hash of the transaction to mine
+      hash: "cb60ff3d42eea9d30a249c26a957310b57e5dfacd6c2f56b842f40682d676e8f"
+      sigR: "0539"      # R value of the signature
+      sigV: 27          # V value of the signature
+      count: 100        # number of hashes to check per round
+      suffix: "beac02"  # contract address suffix to search for (high prio)
+      prefix: "0000"    # contract address prefix to search for (low prio)
 
     # Proof of Work shares need to be verified to prevent malicious users from just sending in random numbers.
     # As that can lead to a huge verification workload on the server, this faucet can redistribute shares back to other miners for verification.
