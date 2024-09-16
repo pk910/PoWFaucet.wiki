@@ -877,7 +877,7 @@ You'll need [golang](https://go.dev/doc/install) installed on your system.
          prefix: "0000"    # prefix bytes to search for (in addition to the suffix)
    
          relevantDifficulty: 24  # number of matching bits from where results are logged to the relevantFile
-         relevantFile: "./tmp/nickminer.log" # filename to write relevant hashed to
+         relevantFile: "./nickminer.log" # filename to write relevant hashes to
    ```
 4. **Run the faucet**\
    Run the faucet and wait for relevant results.\
