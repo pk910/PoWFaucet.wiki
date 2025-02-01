@@ -30,32 +30,6 @@ The configuration is also described more detailed in this wiki.
 There are also distribution specific all-in-one executables available for windows and linux. These executables are basically standalone nodejs binaries with the faucet scripts and the static folder baked in. There is no local NodeJS installation required to run these executables.\
 This works fine for testing environments, but I recommend using a locally installed NodeJs for better performance.
 
-
-## Build from source
-
-To build the faucet from source, you need a machine with git & [NodeJS](https://nodejs.org/en) `>= 20` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
-
-Clone the repository, install dependencies & build the faucet:
-```
-git clone https://github.com/pk910/PoWFaucet.git
-cd PoWFaucet
-npm install
-cd faucet-client
-npm install
-node ./build-client.js
-cd ..
-npm run start
-```
-
-After doing the above commands, you should be able to access the faucet via http://localhost:8080
-
-The faucet server process needs to run all the time, so I suggest running it in a `screen` session or `systemd` daemon.
-
-When the faucet is started the first time, it creates a copy of the example configuration at `faucet-config.yaml`. Some settings are individualized by random values for your security (`faucetSecret`, `ethWalletKey`).
-Read through the configuration file to customize the faucet for your needs.
-
-The configuration is also described more detailed in this wiki.
-
 ## Use docker image
 
 I'm maintaining a docker image for this faucet: [pk910/powfaucet](https://hub.docker.com/r/pk910/powfaucet)
@@ -102,6 +76,31 @@ read logs:
 stop container:
 
 `docker rm -f powfaucet`
+
+## Build from source
+
+To build the faucet from source, you need a machine with git & [NodeJS](https://nodejs.org/en) `>= 22` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
+
+Clone the repository, install dependencies & build the faucet:
+```
+git clone https://github.com/pk910/PoWFaucet.git
+cd PoWFaucet
+npm install
+cd faucet-client
+npm install
+node ./build-client.js
+cd ..
+npm run start
+```
+
+After doing the above commands, you should be able to access the faucet via http://localhost:8080
+
+The faucet server process needs to run all the time, so I suggest running it in a `screen` session or `systemd` daemon.
+
+When the faucet is started the first time, it creates a copy of the example configuration at `faucet-config.yaml`. Some settings are individualized by random values for your security (`faucetSecret`, `ethWalletKey`).
+Read through the configuration file to customize the faucet for your needs.
+
+The configuration is also described more detailed in this wiki.
 
 # Run it behind a webserver
 For productive setups I suggest using a more complex webserver than the built in low-level static server, because it does not support ssl, caching and stuff.
@@ -222,7 +221,7 @@ There are various modules available, that can be enabled independendly to fit yo
 
 ## Module: `captcha`
 
-Add captcha protection to fornt page (session start) and/or claim page (session claim)
+Add captcha protection to front page (session start) and/or claim page (session claim)
 
 You need to set a proper `siteKey` / `secret` from [HCaptcha](https://dashboard.hcaptcha.com/sites), [Google / reCaptcha](https://www.google.com/recaptcha/admin) or [Cloudflare / Turnstile](https://www.cloudflare.com/products/turnstile) (since `v2.2.5`)
 
