@@ -6,7 +6,7 @@ This operator wiki describes the v2 version of the faucet.
 
 You can download packaged releases of the faucet from the [Releases Page](https://github.com/pk910/PoWFaucet/releases).
 
-You need a machine with [NodeJS](https://nodejs.org/en) `>= 14` installed.
+You need a machine with [NodeJS](https://nodejs.org/en) `>= 18` installed.
 
 Download `powfaucet-server-all.tar.gz` from the latest release and run the following commands to start the faucet:
 ```
@@ -14,30 +14,32 @@ tar -xzf powfaucet-server-all.tar.gz
 ./run-faucet.sh
 ```
 
-For windows, download & extract `powfaucet-server-all.zip` from the latest release and run `run-faucet.bat`.
+For Windows, download and extract `powfaucet-server-all.zip` from the latest release and run `run-faucet.bat`.
 
-After doing the above commands, you should be able to access the faucet via http://localhost:8080
+After running these commands, the faucet should be accessible at http://localhost:8080
 
-The faucet server process needs to run all the time, so I suggest running it in a `screen` session or `systemd` daemon.
+The faucet server process needs to run continuously. Consider running it in a `screen` session or as a `systemd` service.
 
-When the faucet is started the first time, it creates a copy of the example configuration at `faucet-config.yaml`. Some settings are individualized by random values for your security (`faucetSecret`, `ethWalletKey`).
+On first start, the faucet creates a copy of the example configuration at `faucet-config.yaml`. Some settings are initialized with random values for security (`faucetSecret`, `ethWalletKey`).
 Read through the configuration file to customize the faucet for your needs.
 
-The configuration is also described more detailed in this wiki.
+The configuration is described in more detail in this wiki.
 
 ## Use all-in-one executable from Release
 
-There are also distribution specific all-in-one executables available for windows and linux. These executables are basically standalone nodejs binaries with the faucet scripts and the static folder baked in. There is no local NodeJS installation required to run these executables.\
-This works fine for testing environments, but I recommend using a locally installed NodeJs for better performance.
+There are also platform-specific all-in-one executables available for Windows and Linux. These are standalone Node.js binaries with the faucet scripts and static folder bundled in. No local Node.js installation is required.\
+This works fine for testing environments, but a locally installed Node.js is recommended for better performance.
 
 ## Use docker image
 
-I'm maintaining a docker image for this faucet: [pk910/powfaucet](https://hub.docker.com/r/pk910/powfaucet)
+A docker image is available for this faucet: [pk910/powfaucet](https://hub.docker.com/r/pk910/powfaucet)
 
 There are various images available:
 * `v2-stable`: The latest v2.x.x release
-* `v2-latest`: That latest `master` branch version (automatically built)
-* `v2.x.x`: Version specific images for all v2.x.x releases.
+* `v2-latest`: The latest `master` branch version (automatically built)
+* `v2.x.x`: Version-specific images for all v2.x.x releases.
+
+The docker image uses nginx to serve static files and proxies API/WebSocket requests to the node backend internally. The default working directory inside the container is `/data`.
 
 Follow these steps to run the docker image:
 1. Create a new directory that will be used for persistent faucet data
@@ -47,39 +49,40 @@ Follow these steps to run the docker image:
    ```
 2. Create default config
    ```
-   docker run -u $UID:$GID -v $(pwd):/config pk910/powfaucet:v2-stable --datadir=/config --create-config
+   docker run --rm -v $(pwd):/data pk910/powfaucet:v2-stable --create-config
    ```
-   this shoould create a copy of the example config called `faucet-config.yaml`
+   This should create a copy of the example config called `faucet-config.yaml`.
 
-2. Edit `faucet-config.yaml` and prepend /config/ to `database.file`, `faucetLogFile` & `faucetPidFile` (ensure they're persisted outside of the container and not lost on updates)
+3. Edit `faucet-config.yaml` to configure the faucet for your needs.
    ```
    nano faucet-config.yaml
    ```
-   > database:\
-   > &nbsp;&nbsp;driver: "sqlite"\
-   > &nbsp;&nbsp;file: "/config/faucet-store.db"\
-   > faucetLogFile: "/config/faucet-events.log"\
-   > faucetPidFile: "/config/faucet-pid.txt"
+   Change `ethRpcHost` to use a reliable RPC host (Infura, Alchemy, ...) and configure the faucet modules for your needs.
 
-   Also change `ethRpcHost` to use a more reliably RPC host (Infura, Alchemy, ...) and configure the faucet modules for your needs.
-3. Start the container
+4. Start the container
    ```
-   docker run -d --restart unless-stopped --name=powfaucet -v $(pwd):/config -p 8080:8080 -it pk910/powfaucet:v2-stable --datadir=/config
+   docker run -d --restart unless-stopped --name=powfaucet -v $(pwd):/data -p 8080:8080 pk910/powfaucet:v2-stable
    ```
 
 You should now be able to access the faucet via http://localhost:8080
 
-read logs:
+Read logs:
 
 `docker logs powfaucet --follow`
 
-stop container:
+Stop container:
 
 `docker rm -f powfaucet`
 
+### Docker environment variables
+
+The following environment variables can be used to control the docker image behavior:
+* `DISABLE_NGINX`: Set to any value to skip launching nginx (useful when running behind your own reverse proxy).
+* `FAUCET_NGINX_LOG`: Set to `1` to enable nginx access logs to stdout.
+
 ## Build from source
 
-To build the faucet from source, you need a machine with git & [NodeJS](https://nodejs.org/en) `>= 22` installed. The OS doesn't really matter. I'm testing on debian & windows, but I'm pretty sure others work too.
+To build the faucet from source, you need a machine with git and [NodeJS](https://nodejs.org/en) `>= 22` installed. The OS doesn't matter; it is tested on Debian and Windows, but others should work as well.
 
 Clone the repository, install dependencies & build the faucet:
 ```
@@ -93,27 +96,29 @@ cd ..
 npm run start
 ```
 
-After doing the above commands, you should be able to access the faucet via http://localhost:8080
+After running these commands, the faucet should be accessible at http://localhost:8080
 
-The faucet server process needs to run all the time, so I suggest running it in a `screen` session or `systemd` daemon.
+The faucet server process needs to run continuously. Consider running it in a `screen` session or as a `systemd` service.
 
-When the faucet is started the first time, it creates a copy of the example configuration at `faucet-config.yaml`. Some settings are individualized by random values for your security (`faucetSecret`, `ethWalletKey`).
+On first start, the faucet creates a copy of the example configuration at `faucet-config.yaml`. Some settings are initialized with random values for security (`faucetSecret`, `ethWalletKey`).
 Read through the configuration file to customize the faucet for your needs.
 
-The configuration is also described more detailed in this wiki.
+The configuration is described in more detail in this wiki.
 
 # Run it behind a webserver
 For productive setups I suggest using a more complex webserver than the built in low-level static server, because it does not support ssl, caching and stuff.
 
-To setup the faucet with a proper webserver, you just need to point the document root to the /static folder of the faucet and forward websocket (Endpoint: /pow) and api (Endpoint: /api) calls to the faucet process.
+Note: When using the docker image, nginx is already included and handles static file serving and proxying internally. You can still put another reverse proxy in front of it if needed (e.g. for TLS termination). Set `DISABLE_NGINX=1` if you want to handle all proxying yourself.
+
+To setup the faucet with a proper webserver, you just need to point the document root to the /static folder of the faucet and forward websocket (Endpoint: /ws/) and api (Endpoint: /api/) calls to the faucet process.
 
 See a more detailed description and example configs for apache & nginx here: [docs/webserver-setup.md](https://github.com/pk910/PoWFaucet/blob/master/docs/webserver-setup.md)
 
-# Embed faucet into a existing Website
+# Embed Faucet into an Existing Website
 
-Since `v2.2.3` the powfaucet UI can be embedded as a independent component to an existing website. This allows a wide range of customization as the faucet can be styled for custom needs.
+The PoWFaucet UI can be embedded as an independent component into an existing website. This allows a wide range of customization as the faucet can be styled for custom needs.
 
-You can find a example implementation that loads the demo1-instance as a component to a jsfiddle site here: [https://jsfiddle.net/pk910/nf1k9vxq](https://jsfiddle.net/pk910/nf1k9vxq)
+An example implementation that loads the demo1 instance as a component on a JSFiddle page: [https://jsfiddle.net/pk910/nf1k9vxq](https://jsfiddle.net/pk910/nf1k9vxq)
 
 The integration is easily done with the following steps:
 1. Install the faucet and make the faucet site accessible via a public reachable URL
@@ -148,32 +153,31 @@ The integration is easily done with the following steps:
   ```
 
 
-I recommend to always load the faucet script & style from the faucet process instead of including these js/css files in your site to avoid incompatible versions after faucet upgrades.
+Always load the faucet script and style from the faucet server instead of including the JS/CSS files in your site directly, to avoid version mismatches after faucet upgrades.
 
-For security, the faucet needs to explicitly allow embedding from certain origins via the configurable cors policies:
+For security, the faucet must explicitly allow embedding from certain origins via the CORS policy:
 ```yaml
-# allow external sites embedding this faucet
 corsAllowOrigin:
-- "https://fiddle.jshell.net"
+  - "https://fiddle.jshell.net"
 ```
 
 # Reloading & Restarting the faucet
 
-Most configuration settings can be changed without needing to restart the faucet process.
+Most configuration settings can be changed without restarting the faucet process.
 
-This is helpful because restarting the process leads to a a high number of session re-connects and might even result in a loss of rewards when loosing connectivity in time-critical situations (eg. a few secs before session timeout).
+This is helpful because restarting the process causes a high number of session reconnects and might even result in a loss of rewards when losing connectivity in time-critical situations (e.g. a few seconds before session timeout).
 
-To reload the configuration without restarting, you need to send a `SIGUSR1` signal to the faucet process.
+To reload the configuration without restarting, send a `SIGUSR1` signal to the faucet process.
 
-You can use the following command in combination with the `faucetPidFile` configuration to reload the faucet config of a running instance:
+You can use the following command in combination with the `faucetPidFile` configuration to reload the config of a running instance:
 ```
 kill -SIGUSR1 $(cat ./faucet-pid.txt)
 ```
 
 The faucet should reload the config file and print something like this when receiving the signal:
-`# Received SIGURS1 signal - reloading faucet config`
+`# Received SIGUSR1 signal - reloading faucet config`
 
-However, all session progress is restored from the database when the server restarts. Nothing is lost, so it's not super critical to restart the faucet process when you need to do it.
+All session progress is restored from the database when the server restarts, so nothing is lost even if you do need to restart.
 
 # Updating the faucet
 
@@ -185,25 +189,50 @@ To demonstrate some scenarios with different protection methods, I've created a 
 
 You can find them here: [https://github.com/pk910/PoWFaucet/blob/master/docs/demo/README.md](https://github.com/pk910/PoWFaucet/blob/master/docs/demo/README.md)
 
+# Database
+
+The faucet supports two database drivers: **SQLite** (default) and **MySQL**.
+
+## SQLite (default)
+```yaml
+database:
+  driver: "sqlite"
+  file: "faucet-store.db"
+```
+The file path is relative to the data directory. SQLite is the simplest option and works well for most setups.
+
+## MySQL
+```yaml
+database:
+  driver: "mysql"
+  host: "127.0.0.1"
+  port: 3306
+  username: "faucet"
+  password: "secret"
+  database: "powfaucet"
+  poolLimit: 5  # optional, default: 5
+```
+MySQL is recommended for high-traffic deployments or when you want to separate the database from the faucet process.
+
 # Distribute ERC20 tokens
 
-The faucet allows distributing standard ERC20 tokens instead of native network tokens.
+The faucet can distribute standard ERC20 tokens instead of native network tokens.
 
-To enable this functionality, you need to configure the following settings:
+To enable this, configure the following settings:
 
-  * `faucetCoinType`: Set this to 'erc20'
-  * `faucetCoinContract`: Set this to the address of the ERC20 token contract
+  * `faucetCoinType`: Set to `"erc20"`
+  * `faucetCoinContract`: Set to the address of the ERC20 token contract
 
-The faucet uses a standard ERC20 abi to transfer funds via the `transfer` call.
-The number of decimals and balances are requested via `decimals` / `balanceOf`.
+The faucet uses a standard ERC20 ABI to transfer funds via the `transfer` call.
+The number of decimals and balances are queried via `decimals` / `balanceOf`.
 
-Be aware that most amount-related configuration options of the faucet are based on uint values ("wei") and are set to work with the native token and 18 decimal places.\
-For custom tokens with a different number of decimals, you probably need to change these settings to reflect the intended values for your token.
+Be aware that most amount-related configuration options are based on the smallest unit values ("wei") and assume 18 decimal places.\
+For tokens with a different number of decimals, you need to adjust these settings to reflect the intended values for your token.
 
 # Faucet drop amount
 
-The default drop amount can be configured via the `maxDropAmount` & `minDropAmount` settings:
-```
+The default drop amount can be configured via the `maxDropAmount` and `minDropAmount` settings:
+```yaml
 # min/max drop amount (max is the default if no module lowers it)
 maxDropAmount: 1000000000000000000 # 1 ETH
 minDropAmount: 10000000000000000 # 0.01 ETH
@@ -213,11 +242,11 @@ By default, the faucet drops the amount specified by `maxDropAmount`, but faucet
 
 # Protection Mechanisms / Modules 
 
-The V2 version of this faucet has a modular protection system. 
+The faucet has a modular protection system.
 
-Even if the name of this project is still "PoW"-Faucet, the PoW protection is a optional part of the faucet just like other modules.
+Despite the name "PoW Faucet", the PoW protection is an optional module just like the others.
 
-There are various modules available, that can be enabled independendly to fit your protection needs.
+There are various modules available that can be enabled independently to fit your protection needs.
 
 ## Module: `captcha`
 
@@ -225,7 +254,7 @@ Add captcha protection to front page (session start) and/or claim page (session 
 
 You need to set a proper `siteKey` / `secret` from [HCaptcha](https://dashboard.hcaptcha.com/sites), [Google / reCaptcha](https://www.google.com/recaptcha/admin) or [Cloudflare / Turnstile](https://www.cloudflare.com/products/turnstile) (since `v2.2.5`)
 
-```
+```yaml
 modules:
   captcha:
     # enable / disable captcha protection
@@ -254,19 +283,19 @@ modules:
 
 Limits the number of concurrent sessions on a per IP / per ETH Address base.
 
-Concurrent sessions are sessions in `running` state. However, sessions leave the `running` state almost immediatly if no module introduces a long running task (eg. mining). So this module is only effective in combination with such a module.
+Concurrent sessions are sessions in `running` state. However, sessions leave the `running` state almost immediately if no module introduces a long-running task (e.g. mining). So this module is only effective in combination with such a module.
 
-```
+```yaml
 modules:
   concurrency-limit:
     # enable / disable concurrency limit
     enabled: true
-    
-    concurrencyLimit: 1 # only allow 1 concurrent session (sessions in 'running' state at the same time for the same ip / target addr)
+
+    concurrencyLimit: 1 # only allow 1 concurrent session per IP / target addr
     byAddrOnly: false # only check concurrency by target address
     byIPOnly: false # only check concurrency by IP address
-    messageByAddr: "" # custom error message when limit is exceeded by same target address
-    messageByIP: "" # custom error message when limit is exceeded by same IP address
+    #messageByAddr: "" # custom error message when limit is exceeded by same target address
+    #messageByIP: "" # custom error message when limit is exceeded by same IP address
 ```
 
 ## Module: `ensname`
@@ -275,17 +304,17 @@ This module allows entering a mainnet ENS name instead of a wallet address.
 
 By default this is a optional feature. But ENS names can also be made a strict requirement and therefore be used as a protection method via the `required` setting.
 
-```
+```yaml
 modules:
   ensname:
     # enable / disable ENS module
     enabled: true
-    
-    # RPC Host for ENS name resolver (mainnet RPC)
+
+    # RPC host for ENS name resolver (mainnet RPC)
     rpcHost: "https://rpc.flashbots.net/"
     # Custom ENS Resolver contract address
     #ensAddr: "0x"
-    
+
     # require ENS name for sessions
     required: false
 ```
@@ -297,7 +326,7 @@ There are several restrictions that can be enforced:
 * `maxBalance`: Max amount of funds the user is allowed to have in his wallet to be allowed to use the faucet.
 * `denyContract`: Deny sessions for contract addresses to avoid farming with forwarder contracts.
 
-```
+```yaml
 modules:
   ethinfo:
     # enable / disable max balance protection
@@ -316,13 +345,13 @@ This module introduces a global reward factor based on the faucet wallet balance
 
 It is used to lower the drop amounts when the faucet wallet gets low on funds.
 
-```
+```yaml
 modules:
   faucet-balance:
     # enable / disable faucet balance protection
     enabled: true
 
-    # reward restriction based on faucet wallet balance. lowest value applies
+    # reward restriction based on faucet wallet balance (lowest value applies)
     fixedRestriction:
       1000000000000: 90 # 90% if lower than 1000 ETH
       500000000000: 50  # 50% if lower than 500 ETH
@@ -330,8 +359,8 @@ modules:
       100000000000: 5   # 5% if lower than 100 ETH
 
     # dynamic reward restriction based on faucet balance
-    # alternative to fixedRestriction, if both are set, the lower factor gets applied
-    # limits the rewards linearly according to the faucet balance (100% >= targetBalance, 0% <= spareFundsAmount)
+    # alternative to fixedRestriction; if both are set, the lower factor is applied
+    # limits rewards linearly (100% >= targetBalance, 0% <= spareFundsAmount)
     dynamicRestriction:
       targetBalance: 1100000000000000000000 # no restriction with faucet balance > 1100 ETH
 ```
@@ -348,57 +377,64 @@ When the outflow balance gets negative, there are more funds requested than the 
 
 When the outflow balance gets positive, there are less funds requested than allowed. The positive balance is a 'buffer' for future activity spikes. However, the balance won't grow higher than `upperLimit`.
 
-This logic will ensure that the average mining reward will not exceed the specified limit over long term.
-In short term the reward for one day might exceed the limit by the specifies boundaries, but the algorithm will then be more restrictive on the next day (negative outflow balance), so in average it will meet the limit again.
+This logic ensures that the average mining reward does not exceed the specified limit over the long term.
+In the short term, the reward for a single day may exceed the limit by the configured boundaries, but the algorithm then becomes more restrictive the next day (negative outflow balance), so the average converges back to the limit.
 
-The status of the `faucet-outflow` module is displayed on the faucet status page, so the faucet operator can keep track of the internal outflow balance and the applied reward reduction.
+The status of the `faucet-outflow` module is displayed on the faucet status page, allowing the operator to monitor the internal outflow balance and the applied reward reduction.
 
-```
+```yaml
 modules:
   faucet-outflow:
     # enable / disable faucet outflow protection
     enabled: true
 
-    # limit outflow to 1000ETH per day
-    amount: 100000000000 # 1000 ETH
+    # limit outflow to 1000 ETH per day
+    amount: 1000000000000000000000 # 1000 ETH
     duration: 86400 # 1 day
 
     # outflow balance limits
-    lowerLimit: -50000000000 # -500 ETH (when outflow balance gets smaller or equal to this, the reward will get closer/equal to 0%)
-    upperLimit: 50000000000 # 500 ETH (used as buffer from less-active periods for activity spikes)
+    lowerLimit: -500000000000000000000 # -500 ETH (reward approaches 0% as balance reaches this)
+    upperLimit: 500000000000000000000  # 500 ETH (buffer for activity spikes)
 ```
 
 ## Module: `github`
 
-This module adds the ability to authenticate with a github account before session start.\
-Besides of strict barriers, the authentication can also be made optional to apply reward factors based on github profile stats.
+This module adds the ability to authenticate with a GitHub account before session start.\
+Besides strict barriers, the authentication can also be made optional to apply reward factors based on GitHub profile stats.
 
-The github module needs a github api key & secret to handle the oauth authentication flow.\
-To register a github application, head over to the [Github Developer Settings](https://github.com/settings/developers) and register a "OAuth App".\
-The Authorization callback URL for the faucet is `{faucet-host}/api/githubCallback`  (replace {faucet-host} with your hostname)
+The module needs a GitHub API key and secret to handle the OAuth authentication flow.\
+To register an application, go to the [GitHub Developer Settings](https://github.com/settings/developers) and register an "OAuth App".\
+The authorization callback URL for the faucet is `{faucet-host}/api/githubCallback` (replace `{faucet-host}` with your hostname).
 
-Note, that the callback URL specified within the github app settings matches to subdomains as well.\
-So for all my faucets running under xy-faucet.pk910.de, I can use the same github app with the callback url set to `https://pk910.de/api/githubCallback`. That URL doesn't need to work, its just used as a pattern. When the authentication workflow is triggered from a valid subdomain, the oauth flow will automatically redirect to the correct subdomain on completion.\
-Also see [github documentation](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#redirect-urls) on this.
+Note that the callback URL specified in the GitHub app settings matches subdomains as well.\
+So for all faucets running under `xy-faucet.pk910.de`, the same GitHub app can be used with the callback URL set to `https://pk910.de/api/githubCallback`. That URL doesn't need to actually work; it's used as a pattern. When the authentication workflow is triggered from a valid subdomain, the OAuth flow automatically redirects to the correct subdomain on completion.\
+See the [GitHub documentation](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#redirect-urls) for details.
 
-```
+Additional settings:
+* `cacheTime`: How long to cache GitHub profile data (in seconds, default: 86400).
+* `redirectUrl`: Custom redirect URL for the OAuth callback (optional).
+
+```yaml
 modules:
-  ## Github login protection
+  ## GitHub login protection
   github:
-    # enable / disable github login protection
+    # enable / disable GitHub login protection
     enabled: true
 
-    # github api credentials
-    appClientId: "" # client id from github app
-    appSecret: "" # app secret from github app
+    # GitHub API credentials
+    appClientId: "" # client id from GitHub app
+    appSecret: "" # app secret from GitHub app
 
     # authentication timeout
     authTimeout: 86400
 
-    # github account checks
+    # cache time for GitHub profile data
+    cacheTime: 86400 # 1 day
+
+    # GitHub account checks
     checks:
-      - required: true # easiest cheack - just requires being logged in
-     	
+      - required: true # simplest check - just requires being logged in
+
       - minAccountAge: 604800 # min account age (7 days)
         minRepoCount: 10 # min number of repositories (includes forked ones)
         minFollowers: 10 # min number of followers
@@ -422,11 +458,11 @@ modules:
 
 ## Module: `ipinfo`
 
-This module fetches IP related information form an external API and allows defining restrictions based on that.
+This module fetches IP-related information from an external API and allows defining restrictions based on it.
 
-The API endpoint is specified via the `apiUrl` setting. It defaults to the free JSON api provided by [ip-api.com](http://ip-api.com). When using a custom API, you need to ensure the request/response formats match the format provided by ip-api.com.
+The API endpoint is specified via the `apiUrl` setting. It defaults to the free JSON API provided by [ip-api.com](http://ip-api.com). When using a custom API, ensure the request/response formats match the format provided by ip-api.com.
 
-The information gathered and used for the following optional restrictions look as follows:
+The gathered information used for restrictions looks as follows:
 ```
 ETH: <Wallet-Address>
 IP: <IP-Address>
@@ -441,16 +477,16 @@ Proxy: <true/false>
 Hosting: <true/false>
 ```
 
-Based on that information, several optional restrictions can be applied:
-* Basic property restrictions\
-  This was the first per-session restriction mechanism and easily restricts the rewards based on country or Proxy/Hosting setting.\
-* Regex-based restrictions
-  This allows restricting the reward via regular expressions for any of the gathered information.
-* Dynamically loaded regex-based restrictions\
-  This is quite similar to the Regex-based mechanism, but loads the restrictions from another file. The contents from that file gets refreshed periodically, so it can be updated dynamically via an external process.\
-  I'm heavily using this to add additional "proprietary" protections like a abusive use from IP-Range detection and stuff on my goerli / sepolia instances. These parts are closed source because sharing their code and detection rules would prevent them from being effective.\
-  The format of that yaml file is as follows:
-  ```
+Based on this information, several optional restrictions can be applied:
+* **Basic property restrictions** (`restrictions`)\
+  Restricts rewards based on country code or the Proxy/Hosting flag.\
+  Values can be a simple number (reward percentage) or an object with additional options.
+* **Regex-based restrictions** (`restrictionsPattern`)\
+  Restricts rewards via regular expressions matched against any of the gathered information.
+* **Dynamically loaded restrictions from file** (`restrictionsFile`)\
+  Similar to the regex-based mechanism, but loads restrictions from an external file. The file is refreshed periodically, so it can be updated dynamically by an external process.\
+  The format of the YAML file is as follows:
+  ```yaml
   restrictions:
   - pattern: "^IP: 1\\.2\\."
     reward: 0 # set reward to 0%
@@ -464,13 +500,12 @@ Based on that information, several optional restrictions can be applied:
     reward: 0
     message: "Sorry, this faucet is not intended for farmers!"
     blocked: "kill" # "kill" terminates the session without allowing to claim the collected rewards
-  # ...
   ```
-  
-The 3 restriction classes can be configured individually and can be left out entirely if not needed.
-All configured restriction classes are processed in order of the list above.
 
-```
+The three restriction classes can be configured individually and can be left out entirely if not needed.
+All configured restriction classes are processed in the order listed above.
+
+```yaml
 modules:
   ipinfo:
     # enable / disable IP-Info protection
@@ -480,14 +515,13 @@ modules:
     apiUrl: "http://ip-api.com/json/{ip}?fields=21155839"
 
     # ip info caching time (stored in database)
-    ipInfoCacheTime: 86400 # 1 day
+    cacheTime: 86400 # 1 day
 
     # require valid ip info (throw error and fail session if lookup failed)
-    ipInfoRequired: false
-    
-    # Restriction Classes
+    required: false
+
     # Basic property restrictions
-    ipRestrictedRewardShare:
+    restrictions:
       # percentage of drop amount if IP is in a hosting range (default: 100), 0 to block entirely
       hosting: 1
 
@@ -498,29 +532,28 @@ modules:
       #US: 100
 
     # Regex-based restrictions
-    ipInfoMatchRestrictedReward:
+    restrictionsPattern:
       "^.*Tencent Cloud.*$": 1 # 1% if info matches pattern
       "^.*UCLOUD.*$": 1
       "^.*Server Hosting.*$": 1
       "^.*SCloud.*$": 1
-    
-    # Dynamically loaded regex-based restrictions
+
+    # Dynamically loaded restrictions from file
     restrictionsFile:
       yaml: "./restrictions.yaml"
       refresh: 30 # reload file every 30 sec
-    
 ```
 
 ## Module: `mainnet-wallet`
 
-This module checks the target wallet on mainnet whenever a session is started.\
-There are several restrictions that can be enforced:
-* `minBalance`: Minimum amount of funds the user needs to hold in his mainnet wallet to be allowed to use the faucet.
-* `minTxCount`: Minimum number of transactions the user needs to have sent from his mainnet wallet to be allowed to use the faucet.
-* `minErc20Balances`: List of minimal ERC20 token balances the user needs to hold in his mainnet wallet. (since `v2.2.4`)
-  Each entry includes the token contract address (`address`), the number of decimals (`decimals`), the `name` and the minimum required balance (`minBalance`)  
+This module checks the target wallet on mainnet when a session is started.\
+The following restrictions can be enforced:
+* `minBalance`: Minimum balance the user must hold in their mainnet wallet.
+* `minTxCount`: Minimum number of transactions the user must have sent from their mainnet wallet.
+* `minErc20Balances`: List of minimum ERC20 token balances required in the user's mainnet wallet.
+  Each entry includes the token contract address (`address`), the number of decimals (`decimals`), the token `name`, and the minimum required balance (`minBalance`).
 
-```
+```yaml
 modules:
   mainnet-wallet:
     # enable / disable mainnet wallet protection
@@ -535,28 +568,35 @@ modules:
     # require minimum number of transactions from mainnet wallet (nonce count)
     minTxCount: 5
 
-    # require minimal erc20 token balances on mainnet wallet
+    # require minimum ERC20 token balances on mainnet wallet
     minErc20Balances:
       - name: "WETH"
-        address: "0x94373a4919B3240D86eA41593D5eBa789FEF3848" # WETH9 on holesky
+        address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" # WETH on mainnet
         decimals: 18
         minBalance: 10000000000000000 # 0.01 WETH
 ```
 
 ## Module: `passport`
 
-This module fetches the gitcoin passport for a target address when a session is started.
+This module fetches the Gitcoin Passport for a target address when a session is started.
 
-The gitcoin passport gets scored by the configured score matrix. Each stamp can be given a individual score value. Afterwards, the score value is used to select a reward factor that then gets applied to all session rewards.
+The passport is scored using the configured scoring matrix. Each stamp can be given an individual score value. The resulting score is then used to select a reward factor applied to all session rewards.
 
-The module can be used to increase the rewards for more legitimate users in mining scenarios, or lower the rewards for less legitimate users in other scenarios.
+The module can be used to increase rewards for more legitimate users in mining scenarios, or lower rewards for less legitimate users in other scenarios.
 
-You need to gather an API Key from the [Gitcoin Passport Scorer Dashboard]() to load passports automatically.
+You need an API Key from the Gitcoin Passport Scorer Dashboard to load passports automatically.
 
-To allow optional manual submission & verification of the passport JSON, you need to specify the public key of the stamp signer for verification.\
-For gitcoin passport, that's currently `did:key:z6MkghvGHLobLEdj1bgRLhS4LPGJAvbMA1tn2zcRyqmYU5LC`
+To allow optional manual submission and verification of the passport JSON, specify the public key of the stamp signer for verification.\
+For Gitcoin Passport, that is currently `did:key:z6MkghvGHLobLEdj1bgRLhS4LPGJAvbMA1tn2zcRyqmYU5LC`
 
-```
+Additional settings:
+* `requireMinScore`: Minimum passport score required to start a session (0 to disable).
+* `skipProxyCheckScore`: Skip proxy check for IP when wallet score exceeds this value (0 to disable).
+* `skipHostingCheckScore`: Skip hosting check for IP when wallet score exceeds this value (0 to disable).
+* `allowGuestRefresh`: Allow passport refresh without an active session (e.g. for skipping hosting/proxy checks).
+* `guestRefreshCooldown`: Refresh cooldown without an active session (defaults to `refreshCooldown` if 0).
+
+```yaml
 modules:
   passport:
     enabled: true
@@ -564,13 +604,18 @@ modules:
     trustedIssuers:
       - "did:key:z6MkghvGHLobLEdj1bgRLhS4LPGJAvbMA1tn2zcRyqmYU5LC" # Gitcoin Passport
     passportCachePath: "passport-cache"
-    
-    refreshCooldown: 300 # allow refreshing every 5mins
+
+    refreshCooldown: 300 # allow refreshing every 5 mins
     cacheTime: 86400 # cache passports for 1 day (does not affect manual refreshing)
 
     stampDeduplicationTime: 604800 # allow reusing a stamp in another passport after 7 days
 
-	# applied reward factors based on passport score
+    skipProxyCheckScore: 0  # skip proxy check for IP when wallet score exceeds this
+    skipHostingCheckScore: 0 # skip hosting check for IP when wallet score exceeds this
+    allowGuestRefresh: false # allow passport refresh without active session
+    guestRefreshCooldown: 0 # refresh cooldown without active session (default to refreshCooldown if 0)
+
+    # applied reward factors based on passport score
     boostFactor:
       1: 1.1 # x1.1 if score >= 1
       5: 1.5 # x1.5 if score >= 5
@@ -646,23 +691,23 @@ modules:
 
 ## Module: `pow`
 
-This module introduces the mining requirement, this faucet is originally known for.
+This module introduces the mining requirement the faucet is originally known for.
 
-When the module is enabled, the session rewards are not dropped immediately. Instead, they need to be collected by providing some processing power for mining in the browser.
+When enabled, session rewards are not dropped immediately. Instead, they must be collected by providing processing power for mining in the browser.
 
-The module is highly configurable to control all aspects of the mining session.\
-The most important settings are the following:
-* `powShareReward`: The reward a session gets for sending in a eligible hash
+The module is highly configurable. The most important settings are:
+* `powShareReward`: The reward a session gets for each eligible hash.
 * `powSessionTimeout`: The maximum time a user may mine on the faucet.\
-Keep in mind that abusive users might use un-owned devices for mining. So don't make this too long and eg. use captchas to enforce some user interaction.
-* `powDifficulty`: This is the difficulty of the mining algorithm. See [Eligable Hashes](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#eligible-hashes) for more details.
-* `powHashrateSoftLimit` / `powHashrateHardLimit` This controls the max allowed hashrate that can be used to mine on the faucet. The soft limit is enforced client side only, and might be slightly inaccurate with clock drifts. To prevent abusive users from working around that client side limitation, the hard limit is checked on server side. It should be slightly higher than the soft limit to avoid unwanted nonce rejections due to client side inaccuracies.
+Keep in mind that abusive users might use devices they don't own for mining. Don't make this too long, and consider using captchas to enforce some user interaction.
+* `powDifficulty`: The difficulty of the mining algorithm. See [Eligible Hashes](#eligible-hashes) for more details.
+* `powHashrateSoftLimit` / `powHashrateHardLimit`: Controls the maximum allowed mining hashrate. The soft limit is enforced client-side only and may be slightly inaccurate due to clock drifts. The hard limit is checked server-side to prevent abusive users from bypassing the client-side limitation. It should be slightly higher than the soft limit to avoid unwanted nonce rejections.
+* `powSessionsPerServer`: Maximum number of mining sessions per server sub-process (0 = unlimited).
 
-Take a look into [Eligible Hashes](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#eligible-hashes) & [Hash Verification Process](https://github.com/pk910/PoWFaucet/wiki/Operator-Wiki#hash-verification-process) for more details about the other configuration settings.
+See [Eligible Hashes](#eligible-hashes) and [Hash Verification Process](#hash-verification-process) for more details about additional settings.
 
-All other settings default to the values specified in the configuration summary below and can be left out entirely to make the config more readable.
+All other settings default to the values shown below and can be omitted to keep the config readable.
 
-```
+```yaml
 modules:
   pow:
     # enable / disable PoW protection
@@ -674,26 +719,23 @@ modules:
     # maximum mining session time (in seconds)
     powSessionTimeout: 18000   # 5h
 
-    # maximum number of seconds a session can idle (no connection to server) until it gets closed
+    # maximum number of seconds a session can idle (no connection) until it gets closed
     powIdleTimeout: 1800 # 30min
 
     # maximum allowed mining hashrate (will be throttled to this rate when faster)
-    powHashrateSoftLimit: 1000 # soft limit (enforced client side)
+    powHashrateSoftLimit: 1000 # soft limit (enforced client-side)
     powHashrateHardLimit: 1100 # hard limit (reject shares with too high nonces)
 
     # number of 0-bits a hash needs to start with to be eligible for a reward
     powDifficulty: 11
-    
-    ## all settings below can be left out to keep the config more readable.
-    ## these settings default to the values specified below.
+
+    ## All settings below can be omitted to keep the config readable.
+    ## They default to the values shown here.
 
     # penalty for not responding to a verification request (percent of powShareReward)
-    # shouldn't be too high as this can happen regularly in case of connection loss or so
     verifyMinerMissPenaltyPerc: 10  # 10% of powShareReward
 
     # reward for responding to a verification request in time (percent of powShareReward)
-    # some extra reward for slow miners
-    # comment out to disable rewards for verification requests
     verifyMinerRewardPerc:   15  # 15% of powShareReward
 
     # websocket ping interval
@@ -702,7 +744,6 @@ modules:
     # kill websocket if no ping/pong for that number of seconds
     #powPingTimeout: 120
 
-    
     # mining algorithm to use
     powHashAlgo: "argon2"  # scrypt / cryptonight / argon2 / nickminer
 
@@ -781,15 +822,15 @@ modules:
 
 ### Eligible Hashes
 
-Hashes that are eligible for a reward need to start with a specific number of `0`-bits. This requirement is called difficulty and can be configured via the `powDifficulty` setting within the `pow` module.
+Hashes eligible for a reward must start with a specific number of `0`-bits. This requirement is called difficulty and is configured via the `powDifficulty` setting within the `pow` module.
 
-It is set to `11` by default, which seems reasonable for small testnets and test instances.
-For higher activity (> 500 sessions) I strongly suggest increasing the difficulty to reduce traffic and server side processing time.
+The default is `11`, which is reasonable for small testnets and test instances.
+For higher activity (> 500 sessions), increasing the difficulty is strongly recommended to reduce traffic and server-side processing time.
 
-A lower difficulty is generally more user-friendly, because more hashes are found and the mining balance increases more frequently. But the lower the difficulty is, the higher the traffic & processing and validation work-load on server side will be.
+A lower difficulty is more user-friendly because eligible hashes are found more frequently and the mining balance increases faster. However, a lower difficulty also increases traffic and server-side validation workload.
 
-A difficulty of `11` means, that on average 1 of 2^11 hashes are eligible for a reward.
-With a average hashrate of ~300H/s that would lead to about 1 eligible hash every 7 secs for every mining session.
+A difficulty of `11` means on average 1 of 2^11 hashes is eligible for a reward.
+With an average hashrate of ~300 H/s, that leads to about 1 eligible hash every 7 seconds per mining session.
 
 | Difficulty       | 100 H/s | 300 H/s | 500 H/s | 800 H/s | 1000 H/s |
 | ---------------- | --------|---------|---------|---------|--------- |
@@ -799,40 +840,40 @@ With a average hashrate of ~300H/s that would lead to about 1 eligible hash ever
 
 ### Hash Verification Process
 
-To avoid malicious users from sending in random hashes that do not meet the specified criteria, all hashes need to be verified somehow. This can lead to a extremely high verification-load on the faucet server, which is not really helpful. To avoid that, the faucet is able to redistribute the verification-work for these hashes back to other randomly selected miners. These randomly selected miners ("verifiers") receive the hash and do the computation work to verify the hash is valid.
+To prevent malicious users from sending random hashes that don't meet the required criteria, all hashes must be verified. This can create an extremely high verification load on the server. To mitigate this, the faucet can redistribute the verification work to other randomly selected miners ("verifiers") who check whether a hash is valid.
 
-The redistribution feature is optional, but enabled by default. For security, it will only be active in when a specified minimum number of sessions is actively mining.
+The redistribution feature is optional but enabled by default. For security, it only activates when a minimum number of sessions are actively mining.
 
-The security of the validation redistribution relies on the random selection of multiple verifiers. So the miner does not know if his result gets redistributed to a honest verifier or a malicious one. There should always be 2 verifiers for each hash. If the validity-results returned from the selected verifiers differ, the hash is checked again locally.
+The security of verification redistribution relies on random selection of multiple verifiers. The miner does not know whether their result is redistributed to an honest or malicious verifier. There should always be at least 2 verifiers per hash. If the verifiers' results differ, the hash is re-checked locally.
 
-Invalid hashes or incorrect verifications always lead to a immediate session termination and loss of all collected funds. Due to that, it's not super critical if a group of malicious users manages to get a few invalid hashes validated. If they repeatedly send in invalid hashes, a invalid hash will be redistributed to a honest validator at some time. The attacker does not know where his hashes get redistributed to, but when an invalid hash reaches a honest verifier, the invalidity is detected and the attacker looses all his rewards.
+Invalid hashes or incorrect verifications always result in immediate session termination and loss of all collected funds. Because of this, it is not critical if a group of malicious users manages to get a few invalid hashes through. If they repeatedly submit invalid hashes, one will eventually be redistributed to an honest verifier, the invalidity is detected, and the attacker loses all rewards.
 
-The redistribution process is highly configurable via the `verify*` settings. I suggest looking through these options as they're well described in the example config. However, the configured defaults should just work fine :)
+The redistribution process is highly configurable via the `verify*` settings. The defaults should work fine for most setups.
 
-### Reward portions
+### Reward Portions
 
-The rewards that accumulates during mining is a combination of two reward portions:
+The reward accumulated during mining is a combination of two portions:
 * Reward for eligible hashes
 * Reward for verifying hashes from other miners
 
-The reward for eligible hashes can be configured via the `powShareReward` option.
-It is also the base value (100%) for all other reward / penalty options.
+The reward for eligible hashes is configured via the `powShareReward` option.
+It is also the base value (100%) for all other reward and penalty options.
 
-The reward for verifications can be configured via the `verifyMinerRewardPerc` option and penalties for not doing those verifications via the `verifyMinerMissPenaltyPerc` option.
-Both settings are percental values based on `powShareReward`. So setting `verifyMinerRewardPerc` to eg. `15` means 15% of `powShareReward` are rewarded for doing a verification.
+The reward for verifications is configured via `verifyMinerRewardPerc` and the penalty for not completing verifications via `verifyMinerMissPenaltyPerc`.
+Both are percentage values based on `powShareReward`. For example, setting `verifyMinerRewardPerc` to `15` means 15% of `powShareReward` is awarded for completing a verification.
 
-The verification reward mostly benefits slow miners that don't find many eligible hashes themselves. But it shouldn't be too high to avoid farming these rewards without actually mining. I'm using a reward of 10% and a penalty of 15% on goerli & sepolia, which works well for a long time now :)
+The verification reward primarily benefits slow miners who don't find many eligible hashes themselves. It shouldn't be set too high to avoid farming verification rewards without actually mining.
 
-As described above, there should always be at least 2 verifiers for each hash to avoid malicious verifier behavior. The number of verifiers can be configured via the `verifyMinerIndividuals` setting. Keep in mind that the reward specified by `verifyMinerRewardPerc` will be paid to each verifier, so the total reward for every eligible hash from a operator perspective is `powShareReward + verifyMinerIndividuals * (powShareReward / 100 * verifyMinerRewardPerc)`
+As described above, there should always be at least 2 verifiers per hash to prevent malicious verifier behavior. The number of verifiers is configured via `verifyMinerIndividuals`. Keep in mind that `verifyMinerRewardPerc` is paid to each verifier, so the total cost per eligible hash from an operator perspective is `powShareReward + verifyMinerIndividuals * (powShareReward / 100 * verifyMinerRewardPerc)`.
 
-### `nickminer` mining algorithm
+### `nickminer` Mining Algorithm
 
-Since `v2.3.0` the hashpower in the faucet can be used to vantygen keyless contract deployments as commonly used for [EIPs](https://github.com/ethereum/eips).
-The algorithm is called `nickminer` (derived from ["Nicks method"](https://medium.com/patronum-labs/nicks-method-ethereum-keyless-execution-168a6659479c)) and can be used like any other mining algorithm.
+The hashpower from the faucet can be used to vanity-generate keyless contract deployments as commonly used for [EIPs](https://github.com/ethereum/eips).
+The algorithm is called `nickminer` (derived from ["Nick's method"](https://medium.com/patronum-labs/nicks-method-ethereum-keyless-execution-168a6659479c)) and can be used like any other mining algorithm.
 
-There are however some extra steps needed to make the mining results usable for real onchain deployments.
-Here are the steps needed to generate a keyless deployment with a signature mined from the faucet.
-You'll need [golang](https://go.dev/doc/install) installed on your system.
+Some extra steps are needed to make the mining results usable for real on-chain deployments.
+Here are the steps to generate a keyless deployment with a signature mined from the faucet.
+You need [Go](https://go.dev/doc/install) installed on your system.
 1. **Install dependencies** ([nick](https://github.com/pk910/nick) tool)
    ```sh
    go install github.com/pk910/nick@latest
@@ -901,62 +942,223 @@ You'll need [golang](https://go.dev/doc/install) installed on your system.
 
 ## Module: `recurring-limits`
 
-This module allows defining restrictions for recurring users.
+This module defines restrictions for recurring users.
 
-These restrictions are based on IP and/or ETH wallet address. There can be multiple restrictions defined for different amounts / durations.
+Restrictions are based on IP and/or ETH wallet address. Multiple restrictions can be defined for different amounts and durations.
 
-Keep in mind that session data gets removed from the database after the time defined by the global `sessionCleanup` setting. The restrictions specified in this module can only aggregate the numbers from that time frame.
+Keep in mind that session data is removed from the database after the time defined by the global `sessionCleanup` setting. Restrictions can only aggregate data within that time frame.
 
-```
+Each limit entry supports the following options:
+* `limitCount`: Maximum number of sessions allowed within the duration.
+* `limitAmount`: Maximum total drop amount (in wei) allowed within the duration.
+* `duration`: Time window in seconds to aggregate data from.
+* `byAddrOnly`: Only check by target address (ignore IP).
+* `byIPOnly`: Only check by IP address (ignore target address).
+* `ip4Subnet`: Subnet mask for IPv4 grouping (e.g. 24 for /24 subnets).
+* `action`: Action to take when the limit is exceeded.
+* `message`: Custom error message shown when the limit is exceeded.
+* `rewards`: Reward percentage when this limit is exceeded (instead of blocking).
+
+```yaml
 modules:
   recurring-limits:
     # enable / disable recurring limits protection
     enabled: true
 
-    limits: # array of individual limits, which all need to be passed
+    limits: # array of individual limits, which all need to pass
       - limitCount: 10 # limit number of sessions to 10
         duration: 3600 # aggregate data from last 1 hour
       - limitCount: 100 # limit number of sessions to 100
         limitAmount: 10000000000000000000 # limit total drop amount to 10 ETH
-        duration: 86400 # aggregate data from last 1 day 
+        duration: 86400 # aggregate data from last 1 day
       - limitAmount: 20000000000000000000 # 20 ETH
-        duration: 172800 # 5 days
+        duration: 172800 # 2 days
         byAddrOnly: true
 ```
+
+## Module: `whitelist`
+
+This module allows whitelisting specific IPs via regex patterns. Whitelisted sessions can receive modified reward factors and optionally skip other protection modules.
+
+Patterns can be defined inline or loaded from an external YAML file that is refreshed periodically.
+
+```yaml
+modules:
+  whitelist:
+    enabled: true
+
+    # inline whitelist patterns (matched against remote IP)
+    whitelistPattern:
+      "^10\\.0\\.0\\.": # match IPs starting with 10.0.0.
+        reward: 200       # double reward (200%)
+        skipModules: ["pow", "recurring-limits"]  # skip these modules
+
+    # load patterns from external YAML file
+    whitelistFile:
+      yaml: "./whitelist.yaml"  # path to YAML file (can be a list of paths)
+      refresh: 30               # reload interval in seconds
+```
+
+The YAML file format:
+```yaml
+restrictions:
+  - pattern: "^192\\.168\\."
+    reward: 150
+    skipModules: ["pow"]
+    message: "Internal user"
+    notify: true
+```
+
+## Module: `voucher`
+
+This module requires a valid voucher code to start a session. Voucher codes are single-use and can optionally override the drop amount.
+
+Voucher codes can be mass-generated using the built-in CLI tool:
+```
+node bundle/powfaucet.cjs create-voucher --count 10 --amount 1ETH --prefix TEST
+```
+
+This prints the generated codes to stdout, one per line. The codes are stored in the faucet database.
+
+Each voucher code can only be used once. If the session associated with a voucher fails, the voucher can be reused.
+
+```yaml
+modules:
+  voucher:
+    enabled: true
+    voucherLabel: "Enter your voucher code"  # label shown in the UI
+    infoHtml: "<p>Enter the voucher code you received.</p>"  # optional info HTML
+```
+
+## Module: `zupass`
+
+This module adds authentication via [Zupass](https://zupass.org/) zero-knowledge proofs, typically used for event-based access (e.g. conference attendees).
+
+Authenticated users can receive special grants that override normal restrictions, such as skipping certain modules or receiving boosted rewards.
+
+```yaml
+modules:
+  zupass:
+    enabled: true
+    zupassUrl: "https://zupass.org/"
+    zupassApiUrl: "https://api.zupass.org/"
+    redirectUrl: "https://your-faucet.example.com/"
+    requireLogin: false  # require zupass login for all sessions
+    concurrencyLimit: 2  # max concurrent sessions per zupass identity
+
+    # event configuration
+    event:
+      name: "My Event"
+      eventIds:
+        - "event-uuid-here"
+
+    # proof verification
+    verify:
+      signer: ["public-key-hex"]
+      #productId: ["product-uuid"]
+      #eventId: ["event-uuid"]
+
+    # grants for authenticated users
+    grants:
+      - limitAmount: 100000000000000000000 # 100 ETH
+        duration: 86400
+        skipModules: ["recurring-limits"]
+        rewardFactor: 2
+      - limitCount: 1
+        duration: 86400
+        rewardFactor: 2
+        skipModules: ["recurring-limits", "pow", "faucet-outflow", "faucet-balance", "ipinfo"]
+
+    # UI customization
+    loginLogo: "/images/zupass_logo.jpg"
+    loginLabel: "Event attendee? Login with your ticket."
+    userLabel: "Authenticated with event ticket."
+    infoHtml: |
+      Benefits of authenticating with your ticket:<br>
+      <ul>
+        <li>Request funds without mining (once a day)</li>
+        <li>Skip IP-based limitations</li>
+        <li>Mine with boosted rewards</li>
+      </ul>
+```
+
+# Faucet Status
+
+The faucet can display status messages to users on the frontend. Status messages can come from internal events (e.g. low balance warnings) or from external files.
+
+```yaml
+faucetStatus:
+  json: "faucet-status.json"   # path to JSON status file
+  yaml: "faucet-status.yaml"   # path to YAML status file
+  refresh: 10                  # refresh interval in seconds (default: 10)
+```
+
+The status file can contain a single message or an array of messages:
+```yaml
+# single message
+- level: "warn"
+  prio: 10
+  text: "The faucet is under maintenance."
+
+# with filters (only show to specific users)
+- level: "info"
+  prio: 5
+  text: "Mining at {hashrate} total hashrate."
+  filter:
+    session: true          # only show to users with active sessions
+    country: "US"          # only show to users from specific countries
+    hosting: true          # only show to hosting IPs
+    proxy: true            # only show to proxy IPs
+    lt_version: "2.0.0"    # only show to clients older than this version
+    gt_hashrate: 1000      # only show when total hashrate exceeds this
+```
+
+The `{hashrate}` placeholder is replaced with the current total hashrate.
 
 # Wallet Fund Management
 
 There are two supported ways to manage funds in the faucet wallet.
 
-You can keep it all in the faucet wallet, which should theoretically work fine.
-Or you can use the more complex, but more secure automatic wallet refill function.
+You can keep all funds in the faucet wallet directly, which works fine for most setups.
+Or you can use the more complex but more secure automatic wallet refill function.
 
-## Automatic wallet refill / Vault Contract
+## Automatic Wallet Refill / Vault Contract
 
-The automatic wallet refill feature allows the faucet to operate with a low-balance wallet that can be refilled automatically when it gets empty.
-A smart contract is used to protect the majority of funds and limit the funds available to the hot wallet to a specific amount. 
+The automatic wallet refill feature allows the faucet to operate with a low-balance hot wallet that is refilled automatically when it runs low.
+A smart contract protects the majority of funds and limits the amount available to the hot wallet.
 
-The general idea is, that even when the faucet server gets hacked or there is a critical bug somewhere in the faucet code, the attacker can only steal the funds on the hot wallet. The funds in the vault contract are still safe in that situation because the hot wallet is limited to a specific amount.
+The idea is that even if the faucet server is compromised, the attacker can only steal funds on the hot wallet. The funds in the vault contract remain safe because the hot wallet is limited to a specific withdrawal amount per interval.
 
-For my sepolia / goerli instances, I'm using a custom [Vault Contract](https://github.com/pk910/PoWFaucet/blob/master/docs/PoWFaucetVault.sol) to secure the funds.
-The contract basically just limits the withdrawable balance to a specific amount per interval, which can be configured by the owner via the `setAllowance(address addr, uint256 amount, uint256 interval)` function.
+A custom [Vault Contract](https://github.com/pk910/PoWFaucet/blob/master/docs/PoWFaucetVault.sol) can be used to secure the funds.
+The contract limits the withdrawable balance to a specific amount per interval, configurable by the owner via the `setAllowance(address addr, uint256 amount, uint256 interval)` function.
 
-The faucet can be configured to request funds from that contract automatically via these settings:
-```
+The refill contract configuration also supports an **overflow** mechanism: when the hot wallet balance exceeds `overflowBalance`, excess funds are deposited back into the vault contract via the `depositFn`.
+
+Function argument placeholders:
+* `{walletAddr}` - the faucet wallet address
+* `{amount}` - the withdrawal/deposit amount
+* `{token}` - the token contract address (for ERC20 mode)
+
+```yaml
 ethRefillContract:
-  contract: "0xA5058fbcD09425e922E3E9e78D569aB84EdB88Eb" # contract address
-  abi: '[{"inputs":[{"internalType":"address","name":"addr","type":"address"}],"name":"getAllowance","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"withdraw","outputs":[],"stateMutability":"nonpayable","type":"function"}]'
-  allowanceFn: "getAllowance" # function to get the withdrawable amount
-  allowanceFnArgs: [] # function args for getAllowance callwithdrawFnArgs
-  withdrawFn: "withdraw" # function to call for withdrawals
-  allowanceFnArgs: ["{amount}"] # function args for withdraw call
-  
-  withdrawGasLimit: 300000 # gas limit for calls
-  checkContractBalance: true # check contract balance to avoid withdrawing more than the balance
+  contract: "0xA5058fbcD09425e922E3E9e78D569aB84EdB88Eb" # vault contract address
+  abi: '[...]' # vault contract ABI (JSON string)
+
+  allowanceFn: "getAllowance"         # function to check withdrawable amount
+  allowanceFnArgs: ["{walletAddr}"]   # arguments for allowance call
+  withdrawFn: "withdraw"             # function to call for withdrawals
+  withdrawFnArgs: ["{amount}"]       # arguments for withdraw call
+  depositFn: "deposit"               # function to call for overflow deposits (optional)
+  depositFnArgs: []                  # arguments for deposit call
+
+  withdrawGasLimit: 300000            # gas limit for withdraw/deposit transactions
+  checkContractBalance: true          # check contract balance before withdrawing
   contractDustBalance: 1000000000000000000  # keep 1 ETH in the contract
-  triggerBalance: 1100000000000000000000  # trigger withdrawal when hot wallet balance falls below 1100 ETH
-  cooldownTime: 5430 # minimum time between withdrawal calls: 1.5h + 30sec 
-  requestAmount: 125000000000000000000 # amount to withdraw with each withdraw call: 125 ETH
+
+  triggerBalance: 1100000000000000000000    # refill when hot wallet balance falls below 1100 ETH
+  overflowBalance: 2000000000000000000000   # deposit back to vault when balance exceeds 2000 ETH (optional)
+  cooldownTime: 5430                        # minimum time between refill calls: 1.5h + 30sec
+  requestAmount: 125000000000000000000      # amount per withdrawal: 125 ETH
 ```
 
 
