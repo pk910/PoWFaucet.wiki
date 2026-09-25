@@ -30,6 +30,21 @@ The configuration is described in more detail in this wiki.
 There are also platform-specific all-in-one executables available for Windows and Linux. These are standalone Node.js binaries with the faucet scripts and static folder bundled in. No local Node.js installation is required.\
 This works fine for testing environments, but a locally installed Node.js is recommended for better performance.
 
+## Install from npm
+
+The faucet is published as [`@powfaucet/server`](https://www.npmjs.com/package/@powfaucet/server). With [NodeJS](https://nodejs.org/en) `>= 22` installed:
+```
+npm install -g @powfaucet/server
+mkdir my-faucet && cd my-faucet
+powfaucet
+```
+
+`powfaucet` runs the faucet with the current directory as its data directory: on first start it creates `faucet-config.yaml` there (from the packaged example, with random secrets filled in), and the database, logs and status files live beside it. `--datadir <dir>` picks another directory and `--config <file>` another config file. The static files are served from the installed package, so nothing else needs to be downloaded.
+
+Updating is `npm update -g @powfaucet/server` and a restart; the data directory is untouched.
+
+The faucet server process needs to run continuously. Consider running it in a `screen` session or as a `systemd` service (`ExecStart=/usr/bin/env powfaucet`, `WorkingDirectory=` the data directory).
+
 ## Use docker image
 
 A docker image is available for this faucet: [pk910/powfaucet](https://hub.docker.com/r/pk910/powfaucet)
@@ -112,6 +127,8 @@ Note: When using the docker image, nginx is already included and handles static 
 
 To setup the faucet with a proper webserver, you just need to point the document root to the /static folder of the faucet and forward websocket (Endpoint: /ws/) and api (Endpoint: /api/) calls to the faucet process.
 
+If you use custom modules (see below), forward `/modules/` to the faucet as well: a module's client files are served by the faucet from the installed module, not from the static folder.
+
 See a more detailed description and example configs for apache & nginx here: [docs/webserver-setup.md](https://github.com/pk910/PoWFaucet/blob/master/docs/webserver-setup.md)
 
 # Embed Faucet into an Existing Website
@@ -181,7 +198,7 @@ All session progress is restored from the database when the server restarts, so 
 
 # Updating the faucet
 
-To update the faucet, you just need to load the latest release and overwrite the existing files. The faucet automatically upgrades a existing database when needed.
+To update the faucet, you just need to load the latest release and overwrite the existing files (or `npm update -g @powfaucet/server` for an npm install). The faucet automatically upgrades a existing database when needed.
 
 # Demo Instances
 
@@ -247,6 +264,8 @@ The faucet has a modular protection system.
 Despite the name "PoW Faucet", the PoW protection is an optional module just like the others.
 
 There are various modules available that can be enabled independently to fit your protection needs.
+
+Besides the built-in modules, the faucet loads **custom modules**: separately built packages (a directory with a `module.json`) that add their own server logic, client panels and pages. Unpack a module into `<datadir>/modules/` or list its directory under `modulePaths:` in `faucet-config.yaml`, configure it under `modules:` by the key its manifest registers, and restart. How a module is written is described in [docs/modules.md](https://github.com/pk910/PoWFaucet/blob/master/docs/modules.md); it builds against [`@powfaucet/sdk`](https://www.npmjs.com/package/@powfaucet/sdk).
 
 ## Module: `captcha`
 
